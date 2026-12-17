@@ -131,6 +131,40 @@
       </div>
     </section>
 
+
+    <!-- CARROUSEL DE VIDÉOS (STOCKÉES EN TEMPS RÉEL DANS FIREBASE) -->
+    <section class="bg-white/90 backdrop-blur-md p-6 sm:p-8 rounded-3xl shadow-xl border border-pink-100 text-center">
+      <h2 class="font-hand text-3xl sm:text-4xl text-pink-500 mb-4">Nos vidéos souvenirs 🎥</h2>
+      <div class="relative w-full h-80 sm:h-[420px] rounded-2xl overflow-hidden bg-pink-50 flex items-center justify-center border border-pink-100 shadow-inner">
+        <video id="slide-video" controls playsinline class="w-full h-full object-contain bg-black hidden"></video>
+
+        <!-- TAMPON DATE & NOTE -->
+        <div id="video-stamp" class="hidden absolute top-3 left-3 -rotate-2 bg-white/85 backdrop-blur-sm border-2 border-dashed border-rose-400 text-rose-600 px-3 py-1.5 rounded-lg shadow-lg text-left max-w-[70%] pointer-events-none">
+          <span id="video-stamp-date" class="block text-[11px] font-bold uppercase tracking-widest text-rose-500"></span>
+          <span id="video-stamp-note" class="block font-hand text-lg leading-tight text-gray-800"></span>
+        </div>
+
+        <p id="video-loading-msg" class="text-gray-400 text-sm px-6">Chargement de nos vidéos...</p>
+        <button id="prev-video-btn" onclick="prevVideo()" class="hidden absolute left-3 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-pink-600 w-10 h-10 rounded-full shadow-md flex items-center justify-center text-lg font-bold transition">‹</button>
+        <button id="next-video-btn" onclick="nextVideo()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-pink-600 w-10 h-10 rounded-full shadow-md flex items-center justify-center text-lg font-bold transition">›</button>
+        <button id="del-video-btn" onclick="deleteCurrentVideo()" title="Supprimer cette vidéo" class="hidden absolute top-3 right-3 bg-white/80 hover:bg-rose-500 hover:text-white text-rose-500 w-8 h-8 rounded-full shadow flex items-center justify-center text-xs transition">✕</button>
+      </div>
+      <p id="video-counter" class="text-xs text-gray-400 mt-3 hidden"></p>
+
+      <!-- Champs Date, Note & Bouton Ajouter une vidéo -->
+      <div class="mt-5 max-w-md mx-auto space-y-2">
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input type="text" id="video-date-input" placeholder="Date (ex: 06/12/2025)" class="sm:w-40 px-3 py-2 rounded-xl border border-pink-200 text-xs focus:outline-none focus:ring-2 focus:ring-pink-400" />
+          <input type="text" id="video-note-input" placeholder="Une petite note sur cette vidéo..." class="flex-1 px-3 py-2 rounded-xl border border-pink-200 text-xs focus:outline-none focus:ring-2 focus:ring-pink-400" />
+        </div>
+        <input type="file" id="video-upload" accept="video/*" class="hidden" onchange="uploadVideoToFirebase(event)" />
+        <button onclick="document.getElementById('video-upload').click()" class="bg-pink-100 hover:bg-pink-200 text-pink-700 text-sm font-semibold px-5 py-2.5 rounded-full transition shadow-sm">
+          + Ajouter une vidéo
+        </button>
+        <p id="video-upload-status" class="text-xs text-pink-500 mt-2 hidden"></p>
+      </div>
+    </section>
+
     <!-- TIMELINE (+ AJOUT DE DATES EN TEMPS RÉEL) -->
     <section class="bg-white/90 backdrop-blur-md p-6 sm:p-8 rounded-3xl shadow-xl border border-pink-100">
       <h2 class="font-hand text-3xl sm:text-4xl text-pink-500 mb-8 text-center">Notre Histoire ✨</h2>
@@ -263,6 +297,7 @@
         document.getElementById("main-content").classList.remove("hidden");
         listenCountdown();
         listenPhotos();
+        listenVideos();
         listenTimeline();
         listenNotes();
       } else {
@@ -513,6 +548,121 @@
       const key = photos[currentIndex].key;
       if (confirm("Supprimer cette photo ?")) {
         db.ref("photos/" + key).remove();
+      }
+    }
+
+    // 6. CARROUSEL DE VIDÉOS EN TEMPS RÉEL (FIREBASE + TAMPON DATE & NOTE)
+    let videos = [];
+    let currentVideoIndex = 0;
+
+    function showVideo(index) {
+      if (videos.length === 0) return;
+      currentVideoIndex = (index + videos.length) % videos.length;
+      const current = videos[currentVideoIndex];
+      const videoEl = document.getElementById("slide-video");
+      videoEl.src = current.data;
+      document.getElementById("video-counter").textContent = `Vidéo ${currentVideoIndex + 1} / ${videos.length}`;
+
+      const stamp = document.getElementById("video-stamp");
+      const stampDate = document.getElementById("video-stamp-date");
+      const stampNote = document.getElementById("video-stamp-note");
+      if (current.date || current.note) {
+        stampDate.textContent = current.date || "";
+        stampNote.textContent = current.note || "";
+        stamp.classList.remove("hidden");
+      } else {
+        stamp.classList.add("hidden");
+      }
+    }
+
+    function nextVideo() { showVideo(currentVideoIndex + 1); }
+    function prevVideo() { showVideo(currentVideoIndex - 1); }
+
+    function listenVideos() {
+      const videoEl = document.getElementById("slide-video");
+      const msgEl = document.getElementById("video-loading-msg");
+      const prevBtn = document.getElementById("prev-video-btn");
+      const nextBtn = document.getElementById("next-video-btn");
+      const delBtn = document.getElementById("del-video-btn");
+      const counter = document.getElementById("video-counter");
+      const stamp = document.getElementById("video-stamp");
+
+      db.ref("videos").on("value", (snapshot) => {
+        const data = snapshot.val();
+        if (!data) {
+          videos = [];
+          videoEl.pause();
+          videoEl.src = "";
+          videoEl.classList.add("hidden");
+          prevBtn.classList.add("hidden");
+          nextBtn.classList.add("hidden");
+          delBtn.classList.add("hidden");
+          counter.classList.add("hidden");
+          stamp.classList.add("hidden");
+          msgEl.classList.remove("hidden");
+          msgEl.textContent = "Aucune vidéo pour l'instant. Clique sur « + Ajouter une vidéo » !";
+          return;
+        }
+        videos = Object.entries(data).map(([key, val]) => ({
+          key,
+          data: val.data,
+          date: val.date || "",
+          note: val.note || ""
+        }));
+        msgEl.classList.add("hidden");
+        videoEl.classList.remove("hidden");
+        prevBtn.classList.remove("hidden");
+        nextBtn.classList.remove("hidden");
+        delBtn.classList.remove("hidden");
+        counter.classList.remove("hidden");
+        if (currentVideoIndex >= videos.length) currentVideoIndex = 0;
+        showVideo(currentVideoIndex);
+      });
+    }
+
+    function uploadVideoToFirebase(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const status = document.getElementById("video-upload-status");
+      status.classList.remove("hidden");
+
+      // Limite de sécurité pour Firebase Realtime Database (~7 Mo max avant encodage Base64)
+      const MAX_MB = 7;
+      if (file.size > MAX_MB * 1024 * 1024) {
+        status.textContent = `Vidéo trop lourde (${(file.size / 1024 / 1024).toFixed(1)} Mo). Max recommandé : ${MAX_MB} Mo.`;
+        event.target.value = "";
+        return;
+      }
+
+      const dateVal = document.getElementById("video-date-input").value.trim();
+      const noteVal = document.getElementById("video-note-input").value.trim();
+      status.textContent = "Envoi de la vidéo en cours...";
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        db.ref("videos").push({
+          data: e.target.result,
+          date: dateVal,
+          note: noteVal,
+          createdAt: Date.now()
+        }).then(() => {
+          status.textContent = "Vidéo ajoutée ! ❤️";
+          document.getElementById("video-date-input").value = "";
+          document.getElementById("video-note-input").value = "";
+          setTimeout(() => status.classList.add("hidden"), 2500);
+        }).catch(() => {
+          status.textContent = "Erreur lors de l'envoi (vidéo trop lourde ou règles Firebase).";
+        });
+      };
+      reader.readAsDataURL(file);
+      event.target.value = "";
+    }
+
+    function deleteCurrentVideo() {
+      if (videos.length === 0) return;
+      const key = videos[currentVideoIndex].key;
+      if (confirm("Supprimer cette vidéo ?")) {
+        db.ref("videos/" + key).remove();
       }
     }
   </script>
