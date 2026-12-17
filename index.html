@@ -261,6 +261,7 @@
       if (val === SECRET_CODE) {
         document.getElementById("lock-screen").classList.add("hidden");
         document.getElementById("main-content").classList.remove("hidden");
+        listenCountdown();
         listenPhotos();
         listenTimeline();
         listenNotes();
@@ -269,10 +270,23 @@
       }
     }
 
-    // 2. COMPTE À REBOURS
+   // 2. COMPTE À REBOURS EN TEMPS RÉEL (FIREBASE)
     const defaultDate = "2027-02-14";
-    let savedDate = localStorage.getItem("lina_target_date") || defaultDate;
-    function getTargetTime() { return new Date(savedDate + "T00:00:00").getTime(); }
+    let savedDate = defaultDate;
+
+    function listenCountdown() {
+      db.ref("targetDate").on("value", (snapshot) => {
+        const val = snapshot.val();
+        savedDate = val || defaultDate;
+        document.getElementById("custom-date").value = savedDate;
+        updateCountdown();
+      });
+    }
+
+    function getTargetTime() {
+      return new Date(savedDate + "T00:00:00").getTime();
+    }
+
     function updateCountdown() {
       const now = new Date().getTime();
       const diff = getTargetTime() - now;
@@ -281,27 +295,31 @@
         document.getElementById("target-date-label").innerText = "C'est le grand jour ! ❤️";
         return;
       }
+      document.getElementById("target-date-label").innerText = "Chaque seconde me rapproche de toi";
       document.getElementById("days").innerText = String(Math.floor(diff / (1000 * 60 * 60 * 24))).padStart(2, "0");
       document.getElementById("hours").innerText = String(Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))).padStart(2, "0");
       document.getElementById("minutes").innerText = String(Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, "0");
       document.getElementById("seconds").innerText = String(Math.floor((diff % (1000 * 60)) / 1000)).padStart(2, "0");
     }
+
     function toggleDateEditor() {
       document.getElementById("date-editor").classList.toggle("hidden");
       document.getElementById("custom-date").value = savedDate;
     }
+
     function saveCustomDate() {
       const newVal = document.getElementById("custom-date").value;
       if (newVal) {
-        savedDate = newVal;
-        localStorage.setItem("lina_target_date", newVal);
-        document.getElementById("date-editor").classList.add("hidden");
-        updateCountdown();
+        db.ref("targetDate").set(newVal).then(() => {
+          document.getElementById("date-editor").classList.add("hidden");
+        });
       }
     }
+
     setInterval(updateCountdown, 1000);
     updateCountdown();
 
+    
     // 3. TIMELINE EN TEMPS RÉEL (FIREBASE)
     function listenTimeline() {
       db.ref("timeline").on("value", (snapshot) => {
