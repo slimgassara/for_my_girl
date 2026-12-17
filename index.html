@@ -90,7 +90,7 @@
           Modifier la date des retrouvailles
         </button>
         <div id="date-editor" class="hidden mt-3 flex items-center justify-center gap-2 flex-wrap">
-          <input type="date" id="custom-date" class="px-3 py-1.5 rounded-lg border border-pink-200 text-sm focus:outline-none focus:ring-2 focus:ring-pink-400" />
+         <input type="datetime-local" id="custom-date" class="px-3 py-1.5 rounded-lg border border-pink-200 text-sm focus:outline-none focus:ring-2 focus:ring-pink-400" />
           <button onclick="saveCustomDate()" class="bg-pink-500 hover:bg-pink-600 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">
             Enregistrer
           </button>
@@ -269,22 +269,26 @@
         document.getElementById("error-msg").classList.remove("hidden");
       }
     }
-
-   // 2. COMPTE À REBOURS EN TEMPS RÉEL (FIREBASE)
-    const defaultDate = "2027-02-14";
+// 2. COMPTE À REBOURS EN TEMPS RÉEL (FIREBASE - DATE & HEURE)
+    const defaultDate = "2027-02-14T00:00";
     let savedDate = defaultDate;
+
+    function formatForInput(val) {
+      if (!val) return defaultDate;
+      return val.includes("T") ? val.slice(0, 16) : val + "T00:00";
+    }
 
     function listenCountdown() {
       db.ref("targetDate").on("value", (snapshot) => {
         const val = snapshot.val();
-        savedDate = val || defaultDate;
+        savedDate = formatForInput(val);
         document.getElementById("custom-date").value = savedDate;
         updateCountdown();
       });
     }
 
     function getTargetTime() {
-      return new Date(savedDate + "T00:00:00").getTime();
+      return new Date(formatForInput(savedDate)).getTime();
     }
 
     function updateCountdown() {
@@ -304,7 +308,7 @@
 
     function toggleDateEditor() {
       document.getElementById("date-editor").classList.toggle("hidden");
-      document.getElementById("custom-date").value = savedDate;
+      document.getElementById("custom-date").value = formatForInput(savedDate);
     }
 
     function saveCustomDate() {
@@ -318,7 +322,6 @@
 
     setInterval(updateCountdown, 1000);
     updateCountdown();
-
     
     // 3. TIMELINE EN TEMPS RÉEL (FIREBASE)
     function listenTimeline() {
