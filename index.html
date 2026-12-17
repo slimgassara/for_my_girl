@@ -1,68 +1,199 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pour Lina ❤️</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Poppins:wght@300;400;600&display=swap');
-    body { font-family: 'Poppins', sans-serif; background: linear-gradient(135deg, #fdfbfb 0%, #fce4ec 100%); min-height: 100vh; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #fff5f7 0%, #fce4ec 50%, #f8bbd0 100%);
+      min-height: 100vh;
+    }
     .font-hand { font-family: 'Dancing Script', cursive; }
+    .fade-in { animation: fadeIn 0.6s ease-in-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
   </style>
 </head>
-<body class="flex items-center justify-center p-4">
+<body class="text-gray-800 antialiased selection:bg-pink-200 selection:text-pink-900">
 
-  <!-- Écran Mot de Passe -->
-  <div id="lock-screen" class="bg-white/90 backdrop-blur-md p-8 rounded-3xl shadow-xl max-w-sm w-full text-center border border-pink-100">
-    <div class="text-5xl mb-4">🔒❤️</div>
-    <h1 class="font-hand text-4xl text-pink-600 mb-2">Pour Lina</h1>
-    <p class="text-gray-500 text-sm mb-6">Entre notre code secret pour entrer</p>
-    <input type="text" id="pass-input" placeholder="Ex: 01/01" class="w-full px-4 py-3 rounded-xl border border-pink-200 focus:outline-none focus:ring-2 focus:ring-pink-400 text-center text-lg mb-4">
-    <button onclick="checkPass()" class="w-full bg-pink-500 hover:bg-pink-600 text-white font-semibold py-3 rounded-xl transition shadow-md">Ouvrir</button>
-    <p id="error-msg" class="text-red-500 text-sm mt-3 hidden">Code incorrect, réessaie mon cœur 😉</p>
+  <!-- ÉCRAN DE VERROUILLAGE -->
+  <div id="lock-screen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white/90 backdrop-blur-md p-8 rounded-3xl shadow-2xl max-w-sm w-full text-center border border-pink-100 fade-in">
+      <div class="w-16 h-16 bg-pink-100 text-pink-500 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl shadow-inner">
+        🔒
+      </div>
+      <h1 class="font-hand text-5xl text-pink-600 mb-2">Pour Lina</h1>
+      <p class="text-gray-500 text-sm mb-6">Entre notre date secrète pour ouvrir ta surprise</p>
+      <input
+        type="text"
+        id="pass-input"
+        placeholder="Ex: 01/01"
+        class="w-full px-4 py-3 rounded-xl border border-pink-200 focus:outline-none focus:ring-2 focus:ring-pink-400 text-center text-lg tracking-widest mb-4"
+        onkeydown="if(event.key==='Enter') checkPass()"
+      />
+      <button
+        onclick="checkPass()"
+        class="w-full bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white font-semibold py-3 rounded-xl transition transform hover:scale-[1.02] shadow-md"
+      >
+        Ouvrir ❤️
+      </button>
+      <p id="error-msg" class="text-rose-500 text-sm mt-3 hidden">Code incorrect, réessaie mon cœur 😉</p>
+    </div>
   </div>
 
-  <!-- Contenu Principal -->
-  <div id="main-content" class="hidden max-w-2xl w-full space-y-8 my-8">
-    <div class="text-center">
-      <h1 class="font-hand text-5xl text-pink-600 mb-2">Joyeux nous, Lina ❤️</h1>
-      <p class="text-gray-600">Même loin des yeux, toujours près du cœur.</p>
-    </div>
+  <!-- CONTENU PRINCIPAL -->
+  <main id="main-content" class="hidden max-w-3xl mx-auto px-4 py-10 space-y-10 fade-in">
 
-    <!-- Carrousel Auto (GitHub API) -->
-    <div class="bg-white p-4 rounded-3xl shadow-lg border border-pink-100 text-center">
-      <h2 class="font-hand text-3xl text-pink-500 mb-4">Nos Souvenirs 📸</h2>
-      <div class="relative w-full h-80 sm:h-96 rounded-2xl overflow-hidden bg-pink-50 flex items-center justify-center">
-        <img id="slide-img" src="" alt="Nos photos" class="w-full h-full object-cover hidden transition-opacity duration-500">
-        <p id="loading-msg" class="text-gray-400 text-sm px-4">Chargement de nos photos...</p>
-      </div>
-    </div>
-
-    <!-- Compteur Retrouvailles -->
-    <div class="bg-white p-6 rounded-3xl shadow-lg border border-pink-100 text-center">
-      <h2 class="font-hand text-3xl text-pink-500 mb-4">Prochaines Retrouvailles ⏳</h2>
-      <div id="countdown" class="grid grid-cols-4 gap-2 text-center">
-        <div class="bg-pink-50 p-3 rounded-2xl"><span id="days" class="text-2xl font-bold text-pink-600 block">00</span><span class="text-xs text-gray-500">Jours</span></div>
-        <div class="bg-pink-50 p-3 rounded-2xl"><span id="hours" class="text-2xl font-bold text-pink-600 block">00</span><span class="text-xs text-gray-500">Heures</span></div>
-        <div class="bg-pink-50 p-3 rounded-2xl"><span id="minutes" class="text-2xl font-bold text-pink-600 block">00</span><span class="text-xs text-gray-500">Min</span></div>
-        <div class="bg-pink-50 p-3 rounded-2xl"><span id="seconds" class="text-2xl font-bold text-pink-600 block">00</span><span class="text-xs text-gray-500">Sec</span></div>
-      </div>
-    </div>
-
-    <!-- Lettre d'Amour -->
-    <div class="bg-white p-8 rounded-3xl shadow-lg border border-pink-100">
-      <h2 class="font-hand text-3xl text-pink-500 mb-4 text-center">Ma lettre pour toi 💌</h2>
-      <p class="text-gray-700 leading-relaxed whitespace-pre-line">
-        Ma chère Lina,
-        La distance n'est qu'un chiffre quand on a quelqu'un comme toi dans sa vie. Chaque message, chaque appel et chaque sourire échangé me rappelle à quel point j'ai de la chance de t'avoir.
-        J'ai hâte de te retrouver très bientôt. Je t'aime !
+    <!-- EN-TÊTE -->
+    <header class="text-center space-y-2">
+      <span class="inline-block px-4 py-1 bg-white/80 text-pink-600 rounded-full text-xs font-semibold tracking-wider uppercase shadow-sm border border-pink-100">
+        Notre petit coin à nous
+      </span>
+      <h1 class="font-hand text-5xl sm:text-6xl text-pink-600 drop-shadow-sm">
+        Pour toi, Lina ❤️
+      </h1>
+      <p class="text-gray-600 max-w-md mx-auto text-sm sm:text-base">
+        Même loin des yeux, tu es toujours tout près de mon cœur.
       </p>
-    </div>
-  </div>
+    </header>
+
+    <!-- COMPTE À REBOURS -->
+    <section class="bg-white/90 backdrop-blur-md p-6 sm:p-8 rounded-3xl shadow-xl border border-pink-100 text-center">
+      <h2 class="font-hand text-3xl sm:text-4xl text-pink-500 mb-2">Prochaines retrouvailles ⏳</h2>
+      <p id="target-date-label" class="text-xs text-gray-400 mb-5">Chaque seconde me rapproche de toi</p>
+      <div class="grid grid-cols-4 gap-3 sm:gap-4 max-w-lg mx-auto">
+        <div class="bg-pink-50/90 p-3 sm:p-4 rounded-2xl border border-pink-100">
+          <span id="days" class="text-2xl sm:text-4xl font-bold text-pink-600 block">00</span>
+          <span class="text-xs text-gray-500 font-medium">Jours</span>
+        </div>
+        <div class="bg-pink-50/90 p-3 sm:p-4 rounded-2xl border border-pink-100">
+          <span id="hours" class="text-2xl sm:text-4xl font-bold text-pink-600 block">00</span>
+          <span class="text-xs text-gray-500 font-medium">Heures</span>
+        </div>
+        <div class="bg-pink-50/90 p-3 sm:p-4 rounded-2xl border border-pink-100">
+          <span id="minutes" class="text-2xl sm:text-4xl font-bold text-pink-600 block">00</span>
+          <span class="text-xs text-gray-500 font-medium">Minutes</span>
+        </div>
+        <div class="bg-pink-50/90 p-3 sm:p-4 rounded-2xl border border-pink-100">
+          <span id="seconds" class="text-2xl sm:text-4xl font-bold text-pink-600 block">00</span>
+          <span class="text-xs text-gray-500 font-medium">Secondes</span>
+        </div>
+      </div>
+      <div class="mt-5">
+        <button onclick="toggleDateEditor()" class="text-xs text-pink-500 hover:text-pink-700 underline transition">
+          Modifier la date des retrouvailles
+        </button>
+        <div id="date-editor" class="hidden mt-3 flex items-center justify-center gap-2 flex-wrap">
+          <input type="date" id="custom-date" class="px-3 py-1.5 rounded-lg border border-pink-200 text-sm focus:outline-none focus:ring-2 focus:ring-pink-400" />
+          <button onclick="saveCustomDate()" class="bg-pink-500 hover:bg-pink-600 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">
+            Enregistrer
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CARROUSEL DE PHOTOS (AUTOMATIQUE GITHUB) -->
+    <section class="bg-white/90 backdrop-blur-md p-6 sm:p-8 rounded-3xl shadow-xl border border-pink-100 text-center">
+      <h2 class="font-hand text-3xl sm:text-4xl text-pink-500 mb-4">Nos plus beaux souvenirs 📸</h2>
+      <div class="relative w-full h-80 sm:h-[420px] rounded-2xl overflow-hidden bg-pink-50 flex items-center justify-center border border-pink-100 shadow-inner">
+        <img id="slide-img" src="" alt="Nos photos" class="w-full h-full object-cover hidden transition-opacity duration-500" />
+        <p id="loading-msg" class="text-gray-400 text-sm px-6">Chargement de nos photos...</p>
+        <button id="prev-btn" onclick="prevSlide()" class="hidden absolute left-3 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-pink-600 w-10 h-10 rounded-full shadow-md flex items-center justify-center text-lg font-bold transition">‹</button>
+        <button id="next-btn" onclick="nextSlide()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-pink-600 w-10 h-10 rounded-full shadow-md flex items-center justify-center text-lg font-bold transition">›</button>
+      </div>
+      <p id="photo-counter" class="text-xs text-gray-400 mt-3 hidden"></p>
+    </section>
+
+    <!-- TIMELINE (+ AJOUT DE DATES PAR LINA) -->
+    <section class="bg-white/90 backdrop-blur-md p-6 sm:p-8 rounded-3xl shadow-xl border border-pink-100">
+      <h2 class="font-hand text-3xl sm:text-4xl text-pink-500 mb-8 text-center">Notre Histoire ✨</h2>
+      <div id="timeline-list" class="relative border-l-2 border-pink-200 ml-3 sm:ml-6 space-y-8">
+        <!-- Les étapes de base -->
+        <div class="relative pl-6 sm:pl-8">
+          <div class="absolute -left-[9px] top-1 w-4 h-4 bg-pink-500 rounded-full ring-4 ring-pink-100"></div>
+          <span class="text-xs font-semibold text-pink-500 uppercase tracking-wide">Le début</span>
+          <h3 class="text-lg font-semibold text-gray-800">Notre toute première rencontre</h3>
+          <p class="text-gray-600 text-sm mt-1">Le jour où nos chemins se sont croisés et où tout a commencé à changer pour le mieux.</p>
+        </div>
+        <div class="relative pl-6 sm:pl-8">
+          <div class="absolute -left-[9px] top-1 w-4 h-4 bg-rose-400 rounded-full ring-4 ring-pink-100"></div>
+          <span class="text-xs font-semibold text-pink-500 uppercase tracking-wide">15 Novembre</span>
+          <h3 class="text-lg font-semibold text-gray-800">Une date gravée à jamais</h3>
+          <p class="text-gray-600 text-sm mt-1">Un moment unique entre nous deux qui est devenu notre petit code secret.</p>
+        </div>
+        <div class="relative pl-6 sm:pl-8">
+          <div class="absolute -left-[9px] top-1 w-4 h-4 bg-pink-500 rounded-full ring-4 ring-pink-100"></div>
+          <span class="text-xs font-semibold text-pink-500 uppercase tracking-wide">Aujourd'hui</span>
+          <h3 class="text-lg font-semibold text-gray-800">Malgré la distance</h3>
+          <p class="text-gray-600 text-sm mt-1">Des appels, des fous rires et des messages qui me rappellent chaque jour à quel point j'ai de la chance de t'avoir.</p>
+        </div>
+        <div class="relative pl-6 sm:pl-8">
+          <div class="absolute -left-[9px] top-1 w-4 h-4 bg-rose-500 rounded-full ring-4 ring-pink-100"></div>
+          <span class="text-xs font-semibold text-pink-500 uppercase tracking-wide">Bientôt</span>
+          <h3 class="text-lg font-semibold text-gray-800">Nos prochaines retrouvailles</h3>
+          <p class="text-gray-600 text-sm mt-1">Le jour où le compteur arrivera à zéro et où je pourrai enfin te serrer fort dans mes bras.</p>
+        </div>
+        <!-- Les dates ajoutées par Lina s'afficheront ici -->
+        <div id="custom-timeline-items" class="space-y-8"></div>
+      </div>
+
+      <!-- Formulaire Ajouter une date -->
+      <div class="mt-8 pt-6 border-t border-pink-100 text-center">
+        <button onclick="document.getElementById('add-date-form').classList.toggle('hidden')" class="bg-pink-100 hover:bg-pink-200 text-pink-700 text-sm font-semibold px-5 py-2.5 rounded-full transition">
+          + Ajouter une date à notre histoire
+        </button>
+        <div id="add-date-form" class="hidden mt-4 max-w-md mx-auto bg-pink-50/70 p-4 rounded-2xl border border-pink-100 space-y-3 text-left">
+          <input type="text" id="tl-date" placeholder="Date (ex: 20 Décembre)" class="w-full px-3 py-2 rounded-xl border border-pink-200 text-sm focus:outline-none focus:ring-2 focus:ring-pink-400" />
+          <input type="text" id="tl-title" placeholder="Titre du moment (ex: Notre appel de 3h)" class="w-full px-3 py-2 rounded-xl border border-pink-200 text-sm focus:outline-none focus:ring-2 focus:ring-pink-400" />
+          <textarea id="tl-desc" rows="2" placeholder="Un petit mot sur ce souvenir..." class="w-full px-3 py-2 rounded-xl border border-pink-200 text-sm focus:outline-none focus:ring-2 focus:ring-pink-400"></textarea>
+          <button onclick="addTimelineItem()" class="w-full bg-pink-500 hover:bg-pink-600 text-white text-sm font-semibold py-2 rounded-xl transition">
+            Ajouter ce moment ❤️
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- NOTES & PETITS MOTS DE LINA -->
+    <section class="bg-white/90 backdrop-blur-md p-6 sm:p-8 rounded-3xl shadow-xl border border-pink-100">
+      <h2 class="font-hand text-3xl sm:text-4xl text-pink-500 mb-2 text-center">Tes petites notes 📝</h2>
+      <p class="text-xs text-gray-400 text-center mb-5">Écris ici ce que tu ressens, une envie, ou un petit mot doux...</p>
+      
+      <div class="flex flex-col sm:flex-row gap-2 mb-6">
+        <input type="text" id="note-input" placeholder="Écris une petite note..." class="flex-1 px-4 py-2.5 rounded-xl border border-pink-200 text-sm focus:outline-none focus:ring-2 focus:ring-pink-400" onkeydown="if(event.key==='Enter') addNote()" />
+        <button onclick="addNote()" class="bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white text-sm font-semibold px-6 py-2.5 rounded-xl transition shadow-sm">
+          Ajouter
+        </button>
+      </div>
+
+      <div id="notes-container" class="space-y-3"></div>
+    </section>
+
+    <!-- LETTRE D'AMOUR -->
+    <section class="bg-white/90 backdrop-blur-md p-8 sm:p-10 rounded-3xl shadow-xl border border-pink-100 relative overflow-hidden">
+      <div class="absolute -top-6 -right-6 text-7xl opacity-10 select-none">💌</div>
+      <h2 class="font-hand text-3xl sm:text-4xl text-pink-500 mb-5 text-center">Ma lettre pour toi 💌</h2>
+      <div class="text-gray-700 leading-relaxed space-y-4 text-sm sm:text-base">
+        <p>Ma chère Lina,</p>
+        <p>La distance n'est qu'un chiffre quand on a quelqu'un comme toi dans sa vie. Même si on est loin l'un de l'autre en ce moment, tu es la première personne à laquelle je pense le matin et la dernière avant de m'endormir.</p>
+        <p>Chaque message, chaque appel et chaque sourire échangé rendent l'attente plus douce et me rappellent à quel point j'ai de la chance de t'avoir. J'ai créé cette petite page rien que pour toi, pour que tu aies un endroit à nous où revenir dès que je te manque.</p>
+        <p>J'ai tellement hâte de te retrouver très bientôt et de continuer à écrire notre histoire ensemble.</p>
+        <p class="font-hand text-3xl text-pink-600 pt-2 text-right">Je t'aime très fort ❤️</p>
+      </div>
+    </section>
+
+    <footer class="text-center text-xs text-gray-500 pb-6">
+      Fait avec tout mon amour pour Lina ✨
+    </footer>
+  </main>
 
   <script>
-    // 1. Mot de passe
+    // 1. MOT DE PASSE
     const SECRET_CODE = "15/11";
     function checkPass() {
       const val = document.getElementById("pass-input").value.trim();
@@ -70,30 +201,147 @@
         document.getElementById("lock-screen").classList.add("hidden");
         document.getElementById("main-content").classList.remove("hidden");
         loadPhotos();
+        renderCustomTimeline();
+        renderNotes();
       } else {
         document.getElementById("error-msg").classList.remove("hidden");
       }
     }
 
-    // 2. Compte à rebours (Bedel el date hna !)
-    const targetDate = new Date("2027-02-14T00:00:00").getTime();
-    setInterval(() => {
+    // 2. COMPTE À REBOURS
+    const defaultDate = "2027-02-14";
+    let savedDate = localStorage.getItem("lina_target_date") || defaultDate;
+    function getTargetTime() { return new Date(savedDate + "T00:00:00").getTime(); }
+    function updateCountdown() {
       const now = new Date().getTime();
-      const diff = targetDate - now;
-      if (diff > 0) {
-        document.getElementById("days").innerText = Math.floor(diff / (1000 * 60 * 60 * 24));
-        document.getElementById("hours").innerText = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-        document.getElementById("minutes").innerText = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-        document.getElementById("seconds").innerText = Math.floor((diff % (1000 * 60)) / 1000);
+      const diff = getTargetTime() - now;
+      if (diff <= 0) {
+        ["days","hours","minutes","seconds"].forEach(id => document.getElementById(id).innerText = "00");
+        document.getElementById("target-date-label").innerText = "C'est le grand jour ! ❤️";
+        return;
       }
-    }, 1000);
+      document.getElementById("days").innerText = String(Math.floor(diff / (1000 * 60 * 60 * 24))).padStart(2, "0");
+      document.getElementById("hours").innerText = String(Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))).padStart(2, "0");
+      document.getElementById("minutes").innerText = String(Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, "0");
+      document.getElementById("seconds").innerText = String(Math.floor((diff % (1000 * 60)) / 1000)).padStart(2, "0");
+    }
+    function toggleDateEditor() {
+      document.getElementById("date-editor").classList.toggle("hidden");
+      document.getElementById("custom-date").value = savedDate;
+    }
+    function saveCustomDate() {
+      const newVal = document.getElementById("custom-date").value;
+      if (newVal) {
+        savedDate = newVal;
+        localStorage.setItem("lina_target_date", newVal);
+        document.getElementById("date-editor").classList.add("hidden");
+        updateCountdown();
+      }
+    }
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
 
-    // 3. Carrousel Automatique men GitHub (slimgassara/for_my_girl)
+    // 3. TIMELINE PERSONNALISABLE
+    function getTimeline() {
+      return JSON.parse(localStorage.getItem("lina_timeline") || "[]");
+    }
+    function renderCustomTimeline() {
+      const container = document.getElementById("custom-timeline-items");
+      const items = getTimeline();
+      container.innerHTML = items.map((item, idx) => `
+        <div class="relative pl-6 sm:pl-8 group">
+          <div class="absolute -left-[9px] top-1 w-4 h-4 bg-pink-400 rounded-full ring-4 ring-pink-100"></div>
+          <div class="flex justify-between items-start gap-2">
+            <div>
+              <span class="text-xs font-semibold text-pink-500 uppercase tracking-wide">${item.date}</span>
+              <h3 class="text-lg font-semibold text-gray-800">${item.title}</h3>
+              <p class="text-gray-600 text-sm mt-1">${item.desc}</p>
+            </div>
+            <button onclick="deleteTimelineItem(${idx})" class="text-xs text-gray-300 hover:text-rose-500 transition">✕</button>
+          </div>
+        </div>
+      `).join("");
+    }
+    function addTimelineItem() {
+      const date = document.getElementById("tl-date").value.trim();
+      const title = document.getElementById("tl-title").value.trim();
+      const desc = document.getElementById("tl-desc").value.trim();
+      if (!date || !title) return;
+      const items = getTimeline();
+      items.push({ date, title, desc });
+      localStorage.setItem("lina_timeline", JSON.stringify(items));
+      document.getElementById("tl-date").value = "";
+      document.getElementById("tl-title").value = "";
+      document.getElementById("tl-desc").value = "";
+      document.getElementById("add-date-form").classList.add("hidden");
+      renderCustomTimeline();
+    }
+    function deleteTimelineItem(idx) {
+      const items = getTimeline();
+      items.splice(idx, 1);
+      localStorage.setItem("lina_timeline", JSON.stringify(items));
+      renderCustomTimeline();
+    }
+
+    // 4. NOTES PERSONNALISABLES
+    function getNotes() {
+      return JSON.parse(localStorage.getItem("lina_notes") || "[]");
+    }
+    function renderNotes() {
+      const container = document.getElementById("notes-container");
+      const notes = getNotes();
+      if (notes.length === 0) {
+        container.innerHTML = `<p class="text-xs text-gray-400 text-center italic">Aucune note pour l'instant.</p>`;
+        return;
+      }
+      container.innerHTML = notes.map((n, idx) => `
+        <div class="bg-pink-50/80 border border-pink-100 rounded-2xl p-4 flex justify-between items-start gap-3">
+          <div>
+            <p class="text-sm text-gray-700">${n.text}</p>
+            <span class="text-[11px] text-pink-400 mt-1 block">${n.time}</span>
+          </div>
+          <button onclick="deleteNote(${idx})" class="text-xs text-gray-300 hover:text-rose-500 transition">✕</button>
+        </div>
+      `).join("");
+    }
+    function addNote() {
+      const input = document.getElementById("note-input");
+      const text = input.value.trim();
+      if (!text) return;
+      const notes = getNotes();
+      const time = new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+      notes.unshift({ text, time });
+      localStorage.setItem("lina_notes", JSON.stringify(notes));
+      input.value = "";
+      renderNotes();
+    }
+    function deleteNote(idx) {
+      const notes = getNotes();
+      notes.splice(idx, 1);
+      localStorage.setItem("lina_notes", JSON.stringify(notes));
+      renderNotes();
+    }
+
+    // 5. CARROUSEL AUTOMATIQUE GITHUB
+    let photos = [];
+    let currentIndex = 0;
+    let slideInterval = null;
+    function showSlide(index) {
+      if (photos.length === 0) return;
+      currentIndex = (index + photos.length) % photos.length;
+      document.getElementById("slide-img").src = photos[currentIndex];
+      document.getElementById("photo-counter").textContent = `Photo ${currentIndex + 1} / ${photos.length}`;
+    }
+    function nextSlide() { showSlide(currentIndex + 1); resetTimer(); }
+    function prevSlide() { showSlide(currentIndex - 1); resetTimer(); }
+    function resetTimer() {
+      if (slideInterval) clearInterval(slideInterval);
+      slideInterval = setInterval(() => showSlide(currentIndex + 1), 3500);
+    }
     function loadPhotos() {
       const apiUrl = "https://api.github.com/repos/slimgassara/for_my_girl/contents/photos";
       const imgEl = document.getElementById("slide-img");
       const msgEl = document.getElementById("loading-msg");
-
       fetch(apiUrl)
         .then(res => res.json())
         .then(files => {
@@ -101,27 +349,23 @@
             msgEl.textContent = "Ajoute des photos dans le dossier 'photos' sur GitHub.";
             return;
           }
-          const photos = files
+          photos = files
             .filter(f => /\.(jpe?g|png|gif|webp)$/i.test(f.name))
             .map(f => f.download_url);
-
           if (photos.length === 0) {
             msgEl.textContent = "Aucune photo trouvée dans le dossier 'photos'.";
             return;
           }
-
-          let i = 0;
           msgEl.classList.add("hidden");
           imgEl.classList.remove("hidden");
-          imgEl.src = photos[0];
-
-          setInterval(() => {
-            i = (i + 1) % photos.length;
-            imgEl.src = photos[i];
-          }, 3000);
+          document.getElementById("prev-btn").classList.remove("hidden");
+          document.getElementById("next-btn").classList.remove("hidden");
+          document.getElementById("photo-counter").classList.remove("hidden");
+          showSlide(0);
+          resetTimer();
         })
         .catch(() => {
-          msgEl.textContent = "Erreur : vérifie que le repo est bien Public et que le dossier 'photos' existe.";
+          msgEl.textContent = "Erreur : vérifie que le dépôt est bien Public et que le dossier 'photos' existe.";
         });
     }
   </script>
