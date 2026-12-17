@@ -103,6 +103,13 @@
       <h2 class="font-hand text-3xl sm:text-4xl text-pink-500 mb-4">Nos plus beaux souvenirs 📸</h2>
       <div class="relative w-full h-80 sm:h-[420px] rounded-2xl overflow-hidden bg-pink-50 flex items-center justify-center border border-pink-100 shadow-inner">
         <img id="slide-img" src="" alt="Nos photos" class="w-full h-full object-cover hidden transition-opacity duration-500" />
+
+        <!-- TAMPON DATE & NOTE -->
+        <div id="photo-stamp" class="hidden absolute bottom-4 left-4 -rotate-3 bg-white/85 backdrop-blur-sm border-2 border-dashed border-rose-400 text-rose-600 px-3 py-1.5 rounded-lg shadow-lg text-left max-w-[75%] pointer-events-none">
+          <span id="stamp-date" class="block text-[11px] font-bold uppercase tracking-widest text-rose-500"></span>
+          <span id="stamp-note" class="block font-hand text-lg leading-tight text-gray-800"></span>
+        </div>
+
         <p id="loading-msg" class="text-gray-400 text-sm px-6">Chargement de nos photos...</p>
         <button id="prev-btn" onclick="prevSlide()" class="hidden absolute left-3 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-pink-600 w-10 h-10 rounded-full shadow-md flex items-center justify-center text-lg font-bold transition">‹</button>
         <button id="next-btn" onclick="nextSlide()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-pink-600 w-10 h-10 rounded-full shadow-md flex items-center justify-center text-lg font-bold transition">›</button>
@@ -110,8 +117,12 @@
       </div>
       <p id="photo-counter" class="text-xs text-gray-400 mt-3 hidden"></p>
 
-      <!-- Bouton Ajouter une photo -->
-      <div class="mt-5">
+      <!-- Champs Date, Note & Bouton Ajouter une photo -->
+      <div class="mt-5 max-w-md mx-auto space-y-2">
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input type="text" id="photo-date-input" placeholder="Date (ex: 06/12/2025)" class="sm:w-40 px-3 py-2 rounded-xl border border-pink-200 text-xs focus:outline-none focus:ring-2 focus:ring-pink-400" />
+          <input type="text" id="photo-note-input" placeholder="Une petite note sur cette photo..." class="flex-1 px-3 py-2 rounded-xl border border-pink-200 text-xs focus:outline-none focus:ring-2 focus:ring-pink-400" />
+        </div>
         <input type="file" id="photo-upload" accept="image/*" class="hidden" onchange="uploadPhotoToFirebase(event)" />
         <button onclick="document.getElementById('photo-upload').click()" class="bg-pink-100 hover:bg-pink-200 text-pink-700 text-sm font-semibold px-5 py-2.5 rounded-full transition shadow-sm">
           + Ajouter une photo
@@ -134,7 +145,7 @@
           </p>
         </div>
 
-          <!-- 21 Novembre 2025 -->
+        <!-- 21 Novembre 2025 -->
         <div class="relative pl-6 sm:pl-8">
           <div class="absolute -left-[9px] top-1 w-4 h-4 bg-rose-400 rounded-full ring-4 ring-pink-100"></div>
           <span class="text-xs font-semibold text-pink-500 uppercase tracking-wide">juillet 2025</span>
@@ -144,7 +155,6 @@
           </p>
         </div>
 
-        
         <!-- 21 Novembre 2025 -->
         <div class="relative pl-6 sm:pl-8">
           <div class="absolute -left-[9px] top-1 w-4 h-4 bg-rose-400 rounded-full ring-4 ring-pink-100"></div>
@@ -261,204 +271,4 @@
 
     // 2. COMPTE À REBOURS
     const defaultDate = "2027-02-14";
-    let savedDate = localStorage.getItem("lina_target_date") || defaultDate;
-    function getTargetTime() { return new Date(savedDate + "T00:00:00").getTime(); }
-    function updateCountdown() {
-      const now = new Date().getTime();
-      const diff = getTargetTime() - now;
-      if (diff <= 0) {
-        ["days","hours","minutes","seconds"].forEach(id => document.getElementById(id).innerText = "00");
-        document.getElementById("target-date-label").innerText = "C'est le grand jour ! ❤️";
-        return;
-      }
-      document.getElementById("days").innerText = String(Math.floor(diff / (1000 * 60 * 60 * 24))).padStart(2, "0");
-      document.getElementById("hours").innerText = String(Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))).padStart(2, "0");
-      document.getElementById("minutes").innerText = String(Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, "0");
-      document.getElementById("seconds").innerText = String(Math.floor((diff % (1000 * 60)) / 1000)).padStart(2, "0");
-    }
-    function toggleDateEditor() {
-      document.getElementById("date-editor").classList.toggle("hidden");
-      document.getElementById("custom-date").value = savedDate;
-    }
-    function saveCustomDate() {
-      const newVal = document.getElementById("custom-date").value;
-      if (newVal) {
-        savedDate = newVal;
-        localStorage.setItem("lina_target_date", newVal);
-        document.getElementById("date-editor").classList.add("hidden");
-        updateCountdown();
-      }
-    }
-    setInterval(updateCountdown, 1000);
-    updateCountdown();
-
-    // 3. TIMELINE EN TEMPS RÉEL (FIREBASE)
-    function listenTimeline() {
-      db.ref("timeline").on("value", (snapshot) => {
-        const container = document.getElementById("custom-timeline-items");
-        const data = snapshot.val();
-        if (!data) { container.innerHTML = ""; return; }
-        container.innerHTML = Object.entries(data).map(([key, item]) => `
-          <div class="relative pl-6 sm:pl-8 group">
-            <div class="absolute -left-[9px] top-1 w-4 h-4 bg-pink-400 rounded-full ring-4 ring-pink-100"></div>
-            <div class="flex justify-between items-start gap-2">
-              <div>
-                <span class="text-xs font-semibold text-pink-500 uppercase tracking-wide">${item.date}</span>
-                <h3 class="text-lg font-semibold text-gray-800">${item.title}</h3>
-                <p class="text-gray-600 text-sm mt-1">${item.desc}</p>
-              </div>
-              <button onclick="deleteTimelineItem('${key}')" class="text-xs text-gray-300 hover:text-rose-500 transition">✕</button>
-            </div>
-          </div>
-        `).join("");
-      });
-    }
-    function addTimelineItem() {
-      const date = document.getElementById("tl-date").value.trim();
-      const title = document.getElementById("tl-title").value.trim();
-      const desc = document.getElementById("tl-desc").value.trim();
-      if (!date || !title) return;
-      db.ref("timeline").push({ date, title, desc });
-      document.getElementById("tl-date").value = "";
-      document.getElementById("tl-title").value = "";
-      document.getElementById("tl-desc").value = "";
-      document.getElementById("add-date-form").classList.add("hidden");
-    }
-    function deleteTimelineItem(key) { db.ref("timeline/" + key).remove(); }
-
-    // 4. NOTES EN TEMPS RÉEL (FIREBASE)
-    function listenNotes() {
-      db.ref("notes").on("value", (snapshot) => {
-        const container = document.getElementById("notes-container");
-        const data = snapshot.val();
-        if (!data) {
-          container.innerHTML = `<p class="text-xs text-gray-400 text-center italic">Aucune note pour l'instant.</p>`;
-          return;
-        }
-        const entries = Object.entries(data).reverse();
-        container.innerHTML = entries.map(([key, n]) => `
-          <div class="bg-pink-50/80 border border-pink-100 rounded-2xl p-4 flex justify-between items-start gap-3">
-            <div>
-              <p class="text-sm text-gray-700">${n.text}</p>
-              <span class="text-[11px] text-pink-400 mt-1 block">${n.time}</span>
-            </div>
-            <button onclick="deleteNote('${key}')" class="text-xs text-gray-300 hover:text-rose-500 transition">✕</button>
-          </div>
-        `).join("");
-      });
-    }
-    function addNote() {
-      const input = document.getElementById("note-input");
-      const text = input.value.trim();
-      if (!text) return;
-      const time = new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-      db.ref("notes").push({ text, time });
-      input.value = "";
-    }
-    function deleteNote(key) { db.ref("notes/" + key).remove(); }
-
-    // 5. CARROUSEL DE PHOTOS EN TEMPS RÉEL (FIREBASE + COMPRESSION AUTO)
-    let photos = [];
-    let currentIndex = 0;
-    let slideInterval = null;
-
-    function showSlide(index) {
-      if (photos.length === 0) return;
-      currentIndex = (index + photos.length) % photos.length;
-      document.getElementById("slide-img").src = photos[currentIndex].data;
-      document.getElementById("photo-counter").textContent = `Photo ${currentIndex + 1} / ${photos.length}`;
-    }
-    function nextSlide() { showSlide(currentIndex + 1); resetTimer(); }
-    function prevSlide() { showSlide(currentIndex - 1); resetTimer(); }
-    function resetTimer() {
-      if (slideInterval) clearInterval(slideInterval);
-      if (photos.length > 1) {
-        slideInterval = setInterval(() => showSlide(currentIndex + 1), 3500);
-      }
-    }
-
-    function listenPhotos() {
-      const imgEl = document.getElementById("slide-img");
-      const msgEl = document.getElementById("loading-msg");
-      const prevBtn = document.getElementById("prev-btn");
-      const nextBtn = document.getElementById("next-btn");
-      const delBtn = document.getElementById("del-photo-btn");
-      const counter = document.getElementById("photo-counter");
-
-      db.ref("photos").on("value", (snapshot) => {
-        const data = snapshot.val();
-        if (!data) {
-          photos = [];
-          imgEl.classList.add("hidden");
-          prevBtn.classList.add("hidden");
-          nextBtn.classList.add("hidden");
-          delBtn.classList.add("hidden");
-          counter.classList.add("hidden");
-          msgEl.classList.remove("hidden");
-          msgEl.textContent = "Aucune photo pour l'instant. Clique sur « + Ajouter une photo » !";
-          return;
-        }
-        photos = Object.entries(data).map(([key, val]) => ({ key, data: val.data }));
-        msgEl.classList.add("hidden");
-        imgEl.classList.remove("hidden");
-        prevBtn.classList.remove("hidden");
-        nextBtn.classList.remove("hidden");
-        delBtn.classList.remove("hidden");
-        counter.classList.remove("hidden");
-        if (currentIndex >= photos.length) currentIndex = 0;
-        showSlide(currentIndex);
-        resetTimer();
-      });
-    }
-
-    function uploadPhotoToFirebase(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const status = document.getElementById("upload-status");
-      status.classList.remove("hidden");
-      status.textContent = "Compression et envoi en cours...";
-
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const img = new Image();
-        img.onload = function() {
-          const canvas = document.createElement("canvas");
-          const MAX_WIDTH = 900;
-          let width = img.width;
-          let height = img.height;
-          if (width > MAX_WIDTH) {
-            height *= MAX_WIDTH / width;
-            width = MAX_WIDTH;
-          }
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, width, height);
-          const base64 = canvas.toDataURL("image/jpeg", 0.72);
-
-          db.ref("photos").push({
-            data: base64,
-            createdAt: Date.now()
-          }).then(() => {
-            status.textContent = "Photo ajoutée ! ❤️";
-            setTimeout(() => status.classList.add("hidden"), 2500);
-          }).catch(() => {
-            status.textContent = "Erreur lors de l'envoi. Vérifie les règles Firebase.";
-          });
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-      event.target.value = "";
-    }
-
-    function deleteCurrentPhoto() {
-      if (photos.length === 0) return;
-      const key = photos[currentIndex].key;
-      if (confirm("Supprimer cette photo ?")) {
-        db.ref("photos/" + key).remove();
-      }
-    }
-  </script>
-</body>
-</html>
+    let savedDate = localStorage.get
