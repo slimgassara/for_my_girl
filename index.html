@@ -98,7 +98,7 @@
       </div>
     </section>
 
-    <!-- CARROUSEL DE PHOTOS (AUTOMATIQUE GITHUB) -->
+    <!-- CARROUSEL DE PHOTOS (STOCKÉES EN TEMPS RÉEL DANS FIREBASE) -->
     <section class="bg-white/90 backdrop-blur-md p-6 sm:p-8 rounded-3xl shadow-xl border border-pink-100 text-center">
       <h2 class="font-hand text-3xl sm:text-4xl text-pink-500 mb-4">Nos plus beaux souvenirs 📸</h2>
       <div class="relative w-full h-80 sm:h-[420px] rounded-2xl overflow-hidden bg-pink-50 flex items-center justify-center border border-pink-100 shadow-inner">
@@ -106,15 +106,24 @@
         <p id="loading-msg" class="text-gray-400 text-sm px-6">Chargement de nos photos...</p>
         <button id="prev-btn" onclick="prevSlide()" class="hidden absolute left-3 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-pink-600 w-10 h-10 rounded-full shadow-md flex items-center justify-center text-lg font-bold transition">‹</button>
         <button id="next-btn" onclick="nextSlide()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-pink-600 w-10 h-10 rounded-full shadow-md flex items-center justify-center text-lg font-bold transition">›</button>
+        <button id="del-photo-btn" onclick="deleteCurrentPhoto()" title="Supprimer cette photo" class="hidden absolute top-3 right-3 bg-white/80 hover:bg-rose-500 hover:text-white text-rose-500 w-8 h-8 rounded-full shadow flex items-center justify-center text-xs transition">✕</button>
       </div>
       <p id="photo-counter" class="text-xs text-gray-400 mt-3 hidden"></p>
+
+      <!-- Bouton Ajouter une photo -->
+      <div class="mt-5">
+        <input type="file" id="photo-upload" accept="image/*" class="hidden" onchange="uploadPhotoToFirebase(event)" />
+        <button onclick="document.getElementById('photo-upload').click()" class="bg-pink-100 hover:bg-pink-200 text-pink-700 text-sm font-semibold px-5 py-2.5 rounded-full transition shadow-sm">
+          + Ajouter une photo
+        </button>
+        <p id="upload-status" class="text-xs text-pink-500 mt-2 hidden"></p>
+      </div>
     </section>
 
-    <!-- TIMELINE (+ AJOUT DE DATES PAR LINA) -->
+    <!-- TIMELINE (+ AJOUT DE DATES EN TEMPS RÉEL) -->
     <section class="bg-white/90 backdrop-blur-md p-6 sm:p-8 rounded-3xl shadow-xl border border-pink-100">
       <h2 class="font-hand text-3xl sm:text-4xl text-pink-500 mb-8 text-center">Notre Histoire ✨</h2>
       <div id="timeline-list" class="relative border-l-2 border-pink-200 ml-3 sm:ml-6 space-y-8">
-        <!-- Les étapes de base -->
         <div class="relative pl-6 sm:pl-8">
           <div class="absolute -left-[9px] top-1 w-4 h-4 bg-pink-500 rounded-full ring-4 ring-pink-100"></div>
           <span class="text-xs font-semibold text-pink-500 uppercase tracking-wide">Le début</span>
@@ -139,11 +148,9 @@
           <h3 class="text-lg font-semibold text-gray-800">Nos prochaines retrouvailles</h3>
           <p class="text-gray-600 text-sm mt-1">Le jour où le compteur arrivera à zéro et où je pourrai enfin te serrer fort dans mes bras.</p>
         </div>
-        <!-- Les dates ajoutées par Lina s'afficheront ici -->
         <div id="custom-timeline-items" class="space-y-8"></div>
       </div>
 
-      <!-- Formulaire Ajouter une date -->
       <div class="mt-8 pt-6 border-t border-pink-100 text-center">
         <button onclick="document.getElementById('add-date-form').classList.toggle('hidden')" class="bg-pink-100 hover:bg-pink-200 text-pink-700 text-sm font-semibold px-5 py-2.5 rounded-full transition">
           + Ajouter une date à notre histoire
@@ -159,215 +166,9 @@
       </div>
     </section>
 
-    <!-- NOTES & PETITS MOTS DE LINA -->
+    <!-- NOTES & PETITS MOTS EN TEMPS RÉEL -->
     <section class="bg-white/90 backdrop-blur-md p-6 sm:p-8 rounded-3xl shadow-xl border border-pink-100">
       <h2 class="font-hand text-3xl sm:text-4xl text-pink-500 mb-2 text-center">Tes petites notes 📝</h2>
       <p class="text-xs text-gray-400 text-center mb-5">Écris ici ce que tu ressens, une envie, ou un petit mot doux...</p>
       
-      <div class="flex flex-col sm:flex-row gap-2 mb-6">
-        <input type="text" id="note-input" placeholder="Écris une petite note..." class="flex-1 px-4 py-2.5 rounded-xl border border-pink-200 text-sm focus:outline-none focus:ring-2 focus:ring-pink-400" onkeydown="if(event.key==='Enter') addNote()" />
-        <button onclick="addNote()" class="bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white text-sm font-semibold px-6 py-2.5 rounded-xl transition shadow-sm">
-          Ajouter
-        </button>
-      </div>
-
-      <div id="notes-container" class="space-y-3"></div>
-    </section>
-
-    <!-- LETTRE D'AMOUR -->
-    <section class="bg-white/90 backdrop-blur-md p-8 sm:p-10 rounded-3xl shadow-xl border border-pink-100 relative overflow-hidden">
-      <div class="absolute -top-6 -right-6 text-7xl opacity-10 select-none">💌</div>
-      <h2 class="font-hand text-3xl sm:text-4xl text-pink-500 mb-5 text-center">Ma lettre pour toi 💌</h2>
-      <div class="text-gray-700 leading-relaxed space-y-4 text-sm sm:text-base">
-        <p>Ma chère Lina,</p>
-        <p>La distance n'est qu'un chiffre quand on a quelqu'un comme toi dans sa vie. Même si on est loin l'un de l'autre en ce moment, tu es la première personne à laquelle je pense le matin et la dernière avant de m'endormir.</p>
-        <p>Chaque message, chaque appel et chaque sourire échangé rendent l'attente plus douce et me rappellent à quel point j'ai de la chance de t'avoir. J'ai créé cette petite page rien que pour toi, pour que tu aies un endroit à nous où revenir dès que je te manque.</p>
-        <p>J'ai tellement hâte de te retrouver très bientôt et de continuer à écrire notre histoire ensemble.</p>
-        <p class="font-hand text-3xl text-pink-600 pt-2 text-right">Je t'aime très fort ❤️</p>
-      </div>
-    </section>
-
-    <footer class="text-center text-xs text-gray-500 pb-6">
-      Fait avec tout mon amour pour Lina ✨
-    </footer>
-  </main>
-
-  <script>
-    // 1. MOT DE PASSE
-    const SECRET_CODE = "15/11";
-    function checkPass() {
-      const val = document.getElementById("pass-input").value.trim();
-      if (val === SECRET_CODE) {
-        document.getElementById("lock-screen").classList.add("hidden");
-        document.getElementById("main-content").classList.remove("hidden");
-        loadPhotos();
-        renderCustomTimeline();
-        renderNotes();
-      } else {
-        document.getElementById("error-msg").classList.remove("hidden");
-      }
-    }
-
-    // 2. COMPTE À REBOURS
-    const defaultDate = "2027-02-14";
-    let savedDate = localStorage.getItem("lina_target_date") || defaultDate;
-    function getTargetTime() { return new Date(savedDate + "T00:00:00").getTime(); }
-    function updateCountdown() {
-      const now = new Date().getTime();
-      const diff = getTargetTime() - now;
-      if (diff <= 0) {
-        ["days","hours","minutes","seconds"].forEach(id => document.getElementById(id).innerText = "00");
-        document.getElementById("target-date-label").innerText = "C'est le grand jour ! ❤️";
-        return;
-      }
-      document.getElementById("days").innerText = String(Math.floor(diff / (1000 * 60 * 60 * 24))).padStart(2, "0");
-      document.getElementById("hours").innerText = String(Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))).padStart(2, "0");
-      document.getElementById("minutes").innerText = String(Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, "0");
-      document.getElementById("seconds").innerText = String(Math.floor((diff % (1000 * 60)) / 1000)).padStart(2, "0");
-    }
-    function toggleDateEditor() {
-      document.getElementById("date-editor").classList.toggle("hidden");
-      document.getElementById("custom-date").value = savedDate;
-    }
-    function saveCustomDate() {
-      const newVal = document.getElementById("custom-date").value;
-      if (newVal) {
-        savedDate = newVal;
-        localStorage.setItem("lina_target_date", newVal);
-        document.getElementById("date-editor").classList.add("hidden");
-        updateCountdown();
-      }
-    }
-    setInterval(updateCountdown, 1000);
-    updateCountdown();
-
-    // 3. TIMELINE PERSONNALISABLE
-    function getTimeline() {
-      return JSON.parse(localStorage.getItem("lina_timeline") || "[]");
-    }
-    function renderCustomTimeline() {
-      const container = document.getElementById("custom-timeline-items");
-      const items = getTimeline();
-      container.innerHTML = items.map((item, idx) => `
-        <div class="relative pl-6 sm:pl-8 group">
-          <div class="absolute -left-[9px] top-1 w-4 h-4 bg-pink-400 rounded-full ring-4 ring-pink-100"></div>
-          <div class="flex justify-between items-start gap-2">
-            <div>
-              <span class="text-xs font-semibold text-pink-500 uppercase tracking-wide">${item.date}</span>
-              <h3 class="text-lg font-semibold text-gray-800">${item.title}</h3>
-              <p class="text-gray-600 text-sm mt-1">${item.desc}</p>
-            </div>
-            <button onclick="deleteTimelineItem(${idx})" class="text-xs text-gray-300 hover:text-rose-500 transition">✕</button>
-          </div>
-        </div>
-      `).join("");
-    }
-    function addTimelineItem() {
-      const date = document.getElementById("tl-date").value.trim();
-      const title = document.getElementById("tl-title").value.trim();
-      const desc = document.getElementById("tl-desc").value.trim();
-      if (!date || !title) return;
-      const items = getTimeline();
-      items.push({ date, title, desc });
-      localStorage.setItem("lina_timeline", JSON.stringify(items));
-      document.getElementById("tl-date").value = "";
-      document.getElementById("tl-title").value = "";
-      document.getElementById("tl-desc").value = "";
-      document.getElementById("add-date-form").classList.add("hidden");
-      renderCustomTimeline();
-    }
-    function deleteTimelineItem(idx) {
-      const items = getTimeline();
-      items.splice(idx, 1);
-      localStorage.setItem("lina_timeline", JSON.stringify(items));
-      renderCustomTimeline();
-    }
-
-    // 4. NOTES PERSONNALISABLES
-    function getNotes() {
-      return JSON.parse(localStorage.getItem("lina_notes") || "[]");
-    }
-    function renderNotes() {
-      const container = document.getElementById("notes-container");
-      const notes = getNotes();
-      if (notes.length === 0) {
-        container.innerHTML = `<p class="text-xs text-gray-400 text-center italic">Aucune note pour l'instant.</p>`;
-        return;
-      }
-      container.innerHTML = notes.map((n, idx) => `
-        <div class="bg-pink-50/80 border border-pink-100 rounded-2xl p-4 flex justify-between items-start gap-3">
-          <div>
-            <p class="text-sm text-gray-700">${n.text}</p>
-            <span class="text-[11px] text-pink-400 mt-1 block">${n.time}</span>
-          </div>
-          <button onclick="deleteNote(${idx})" class="text-xs text-gray-300 hover:text-rose-500 transition">✕</button>
-        </div>
-      `).join("");
-    }
-    function addNote() {
-      const input = document.getElementById("note-input");
-      const text = input.value.trim();
-      if (!text) return;
-      const notes = getNotes();
-      const time = new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-      notes.unshift({ text, time });
-      localStorage.setItem("lina_notes", JSON.stringify(notes));
-      input.value = "";
-      renderNotes();
-    }
-    function deleteNote(idx) {
-      const notes = getNotes();
-      notes.splice(idx, 1);
-      localStorage.setItem("lina_notes", JSON.stringify(notes));
-      renderNotes();
-    }
-
-    // 5. CARROUSEL AUTOMATIQUE GITHUB
-    let photos = [];
-    let currentIndex = 0;
-    let slideInterval = null;
-    function showSlide(index) {
-      if (photos.length === 0) return;
-      currentIndex = (index + photos.length) % photos.length;
-      document.getElementById("slide-img").src = photos[currentIndex];
-      document.getElementById("photo-counter").textContent = `Photo ${currentIndex + 1} / ${photos.length}`;
-    }
-    function nextSlide() { showSlide(currentIndex + 1); resetTimer(); }
-    function prevSlide() { showSlide(currentIndex - 1); resetTimer(); }
-    function resetTimer() {
-      if (slideInterval) clearInterval(slideInterval);
-      slideInterval = setInterval(() => showSlide(currentIndex + 1), 3500);
-    }
-    function loadPhotos() {
-      const apiUrl = "https://api.github.com/repos/slimgassara/for_my_girl/contents/photos";
-      const imgEl = document.getElementById("slide-img");
-      const msgEl = document.getElementById("loading-msg");
-      fetch(apiUrl)
-        .then(res => res.json())
-        .then(files => {
-          if (!Array.isArray(files)) {
-            msgEl.textContent = "Ajoute des photos dans le dossier 'photos' sur GitHub.";
-            return;
-          }
-          photos = files
-            .filter(f => /\.(jpe?g|png|gif|webp)$/i.test(f.name))
-            .map(f => f.download_url);
-          if (photos.length === 0) {
-            msgEl.textContent = "Aucune photo trouvée dans le dossier 'photos'.";
-            return;
-          }
-          msgEl.classList.add("hidden");
-          imgEl.classList.remove("hidden");
-          document.getElementById("prev-btn").classList.remove("hidden");
-          document.getElementById("next-btn").classList.remove("hidden");
-          document.getElementById("photo-counter").classList.remove("hidden");
-          showSlide(0);
-          resetTimer();
-        })
-        .catch(() => {
-          msgEl.textContent = "Erreur : vérifie que le dépôt est bien Public et que le dossier 'photos' existe.";
-        });
-    }
-  </script>
-</body>
-</html>
+      <div class="flex flex-col sm
