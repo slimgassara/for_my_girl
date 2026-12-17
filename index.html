@@ -278,7 +278,7 @@
     </section>
 
     <!-- BOUTON CÂLIN & CARTES "OUVRE QUAND..." -->
-    <section class="bg-white/90 backdrop-blur-md p-6 sm:p-8 rounded-3xl shadow-xl border border-pink-100 text-center space-y-6">
+   <section id="hug-section" class="bg-white/90 backdrop-blur-md p-6 sm:p-8 rounded-3xl shadow-xl border border-pink-100 text-center space-y-6 transition-all duration-700">
  <div>
         <h2 class="font-hand text-3xl sm:text-4xl text-pink-500 mb-2">Bataille de câlins 🫂</h2>
         <p class="text-xs text-gray-400 mb-3">Qui envoie le plus d'amour ? ❤️</p>
@@ -804,6 +804,16 @@
         document.getElementById("bar-lina").style.width = linaPct + "%";
         document.getElementById("bar-slim").style.width = slimPct + "%";
 
+        // FOND DYNAMIQUE SELON LE POURCENTAGE
+        const section = document.getElementById("hug-section");
+        if (section) {
+          if (total === 0) {
+            section.style.background = "rgba(255, 255, 255, 0.9)";
+          } else {
+            section.style.background = `linear-gradient(90deg, rgba(252, 231, 243, 0.95) 0%, rgba(252, 231, 243, 0.95) ${linaPct}%, rgba(224, 242, 254, 0.95) ${linaPct}%, rgba(224, 242, 254, 0.95) 100%)`;
+          }
+        }
+        
         const winnerEl = document.getElementById("hug-winner");
         if (lina > slim) {
           winnerEl.innerText = `Lina mène avec +${lina - slim} câlin${lina - slim > 1 ? "s" : ""} ! 👑💗`;
