@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pour Lina ❤️</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Poppins:wght@300;400;600&display=swap');
+    body { font-family: 'Poppins', sans-serif; background: linear-gradient(135deg, #fdfbfb 0%, #fce4ec 100%); min-height: 100vh; }
+    .font-hand { font-family: 'Dancing Script', cursive; }
+  </style>
+</head>
+<body class="flex items-center justify-center p-4">
+
+  <!-- Écran Mot de Passe -->
+  <div id="lock-screen" class="bg-white/90 backdrop-blur-md p-8 rounded-3xl shadow-xl max-w-sm w-full text-center border border-pink-100">
+    <div class="text-5xl mb-4">🔒❤️</div>
+    <h1 class="font-hand text-4xl text-pink-600 mb-2">Pour Lina</h1>
+    <p class="text-gray-500 text-sm mb-6">Entre notre code secret pour entrer</p>
+    <input type="text" id="pass-input" placeholder="Ex: 01/01" class="w-full px-4 py-3 rounded-xl border border-pink-200 focus:outline-none focus:ring-2 focus:ring-pink-400 text-center text-lg mb-4">
+    <button onclick="checkPass()" class="w-full bg-pink-500 hover:bg-pink-600 text-white font-semibold py-3 rounded-xl transition shadow-md">Ouvrir</button>
+    <p id="error-msg" class="text-red-500 text-sm mt-3 hidden">Code incorrect, réessaie mon cœur 😉</p>
+  </div>
+
+  <!-- Contenu Principal -->
+  <div id="main-content" class="hidden max-w-2xl w-full space-y-8 my-8">
+    <div class="text-center">
+      <h1 class="font-hand text-5xl text-pink-600 mb-2">Joyeux nous, Lina ❤️</h1>
+      <p class="text-gray-600">Même loin des yeux, toujours près du cœur.</p>
+    </div>
+
+    <!-- Carrousel Auto (GitHub API) -->
+    <div class="bg-white p-4 rounded-3xl shadow-lg border border-pink-100 text-center">
+      <h2 class="font-hand text-3xl text-pink-500 mb-4">Nos Souvenirs 📸</h2>
+      <div class="relative w-full h-80 sm:h-96 rounded-2xl overflow-hidden bg-pink-50 flex items-center justify-center">
+        <img id="slide-img" src="" alt="Nos photos" class="w-full h-full object-cover hidden transition-opacity duration-500">
+        <p id="loading-msg" class="text-gray-400 text-sm px-4">Chargement de nos photos...</p>
+      </div>
+    </div>
+
+    <!-- Compteur Retrouvailles -->
+    <div class="bg-white p-6 rounded-3xl shadow-lg border border-pink-100 text-center">
+      <h2 class="font-hand text-3xl text-pink-500 mb-4">Prochaines Retrouvailles ⏳</h2>
+      <div id="countdown" class="grid grid-cols-4 gap-2 text-center">
+        <div class="bg-pink-50 p-3 rounded-2xl"><span id="days" class="text-2xl font-bold text-pink-600 block">00</span><span class="text-xs text-gray-500">Jours</span></div>
+        <div class="bg-pink-50 p-3 rounded-2xl"><span id="hours" class="text-2xl font-bold text-pink-600 block">00</span><span class="text-xs text-gray-500">Heures</span></div>
+        <div class="bg-pink-50 p-3 rounded-2xl"><span id="minutes" class="text-2xl font-bold text-pink-600 block">00</span><span class="text-xs text-gray-500">Min</span></div>
+        <div class="bg-pink-50 p-3 rounded-2xl"><span id="seconds" class="text-2xl font-bold text-pink-600 block">00</span><span class="text-xs text-gray-500">Sec</span></div>
+      </div>
+    </div>
+
+    <!-- Lettre d'Amour -->
+    <div class="bg-white p-8 rounded-3xl shadow-lg border border-pink-100">
+      <h2 class="font-hand text-3xl text-pink-500 mb-4 text-center">Ma lettre pour toi 💌</h2>
+      <p class="text-gray-700 leading-relaxed whitespace-pre-line">
+        Ma chère Lina,
+        La distance n'est qu'un chiffre quand on a quelqu'un comme toi dans sa vie. Chaque message, chaque appel et chaque sourire échangé me rappelle à quel point j'ai de la chance de t'avoir.
+        J'ai hâte de te retrouver très bientôt. Je t'aime !
+      </p>
+    </div>
+  </div>
+
+  <script>
+    // 1. Mot de passe
+    const SECRET_CODE = "15/11";
+    function checkPass() {
+      const val = document.getElementById("pass-input").value.trim();
+      if (val === SECRET_CODE) {
+        document.getElementById("lock-screen").classList.add("hidden");
+        document.getElementById("main-content").classList.remove("hidden");
+        loadPhotos();
+      } else {
+        document.getElementById("error-msg").classList.remove("hidden");
+      }
+    }
+
+    // 2. Compte à rebours (Bedel el date hna !)
+    const targetDate = new Date("2027-02-14T00:00:00").getTime();
+    setInterval(() => {
+      const now = new Date().getTime();
+      const diff = targetDate - now;
+      if (diff > 0) {
+        document.getElementById("days").innerText = Math.floor(diff / (1000 * 60 * 60 * 24));
+        document.getElementById("hours").innerText = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        document.getElementById("minutes").innerText = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        document.getElementById("seconds").innerText = Math.floor((diff % (1000 * 60)) / 1000);
+      }
+    }, 1000);
+
+    // 3. Carrousel Automatique men GitHub (slimgassara/for_my_girl)
+    function loadPhotos() {
+      const apiUrl = "https://api.github.com/repos/slimgassara/for_my_girl/contents/photos";
+      const imgEl = document.getElementById("slide-img");
+      const msgEl = document.getElementById("loading-msg");
+
+      fetch(apiUrl)
+        .then(res => res.json())
+        .then(files => {
+          if (!Array.isArray(files)) {
+            msgEl.textContent = "Ajoute des photos dans le dossier 'photos' sur GitHub.";
+            return;
+          }
+          const photos = files
+            .filter(f => /\.(jpe?g|png|gif|webp)$/i.test(f.name))
+            .map(f => f.download_url);
+
+          if (photos.length === 0) {
+            msgEl.textContent = "Aucune photo trouvée dans le dossier 'photos'.";
+            return;
+          }
+
+          let i = 0;
+          msgEl.classList.add("hidden");
+          imgEl.classList.remove("hidden");
+          imgEl.src = photos[0];
+
+          setInterval(() => {
+            i = (i + 1) % photos.length;
+            imgEl.src = photos[i];
+          }, 3000);
+        })
+        .catch(() => {
+          msgEl.textContent = "Erreur : vérifie que le repo est bien Public et que le dossier 'photos' existe.";
+        });
+    }
+  </script>
+</body>
+</html>
