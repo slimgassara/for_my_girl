@@ -695,6 +695,25 @@
         db.ref("videos/" + key).remove();
       }
     }
+
+    // 7. EFFET CŒURS & ÉTOILES QUI TOMBENT
+    const fallingContainer = document.getElementById("falling-container");
+    const symbols = ["❤️", "💖", "✨", "⭐", "🌸"];
+
+    function createFallingItem() {
+      const el = document.createElement("span");
+      el.classList.add("falling-item");
+      el.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+      el.style.left = Math.random() * 100 + "vw";
+      el.style.fontSize = (Math.random() * 14 + 12) + "px";
+      const duration = Math.random() * 5 + 5; // entre 5s et 10s
+      el.style.animationDuration = duration + "s";
+
+      fallingContainer.appendChild(el);
+      setTimeout(() => el.remove(), duration * 1000);
+    }
+
+    setInterval(createFallingItem, 450);
   </script>
 </body>
 </html>
