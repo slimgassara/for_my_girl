@@ -377,22 +377,31 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
 
-    // 1. MOT DE PASSE
-    const SECRET_CODE = "15/11";
+   // 1. MOT DE PASSE (LU DEPUIS FIREBASE)
     function checkPass() {
       const val = document.getElementById("pass-input").value.trim();
-      if (val === SECRET_CODE) {
-        document.getElementById("lock-screen").classList.add("hidden");
-        document.getElementById("main-content").classList.remove("hidden");
-        listenCountdown();
-        listenPhotos();
-        listenVideos();
-        listenTimeline();
-        listenNotes();
-        listenHugs();
-      } else {
-        document.getElementById("error-msg").classList.remove("hidden");
-      }
+      const errorMsg = document.getElementById("error-msg");
+
+      if (!val) return;
+
+      db.ref("secretCode").once("value").then((snapshot) => {
+        const realCode = String(snapshot.val() || "15/11").trim();
+        if (val === realCode) {
+          errorMsg.classList.add("hidden");
+          document.getElementById("lock-screen").classList.add("hidden");
+          document.getElementById("main-content").classList.remove("hidden");
+          listenCountdown();
+          listenHugs();
+          listenPhotos();
+          listenTimeline();
+          listenNotes();
+        } else {
+          errorMsg.classList.remove("hidden");
+        }
+      }).catch(() => {
+        errorMsg.innerText = "Erreur de connexion, réessaie...";
+        errorMsg.classList.remove("hidden");
+      });
     }
 // 2. COMPTE À REBOURS EN TEMPS RÉEL (FIREBASE - DATE & HEURE)
     const defaultDate = "2027-02-14T00:00";
