@@ -253,6 +253,59 @@
       </div>
     </section>
 
+<!-- COMPTEUR DEPUIS LE DÉBUT -->
+    <section class="bg-white/90 backdrop-blur-md p-6 sm:p-8 rounded-3xl shadow-xl border border-pink-100 text-center">
+      <h2 class="font-hand text-3xl sm:text-4xl text-pink-500 mb-2">Ensemble depuis le 21 Novembre 2025 💕</h2>
+      <p class="text-xs text-gray-400 mb-5">Et chaque jour est encore plus beau que le précédent</p>
+      <div class="grid grid-cols-4 gap-3 sm:gap-4 max-w-lg mx-auto">
+        <div class="bg-rose-50/90 p-3 sm:p-4 rounded-2xl border border-pink-100">
+          <span id="up-days" class="text-2xl sm:text-4xl font-bold text-rose-500 block">00</span>
+          <span class="text-xs text-gray-500 font-medium">Jours</span>
+        </div>
+        <div class="bg-rose-50/90 p-3 sm:p-4 rounded-2xl border border-pink-100">
+          <span id="up-hours" class="text-2xl sm:text-4xl font-bold text-rose-500 block">00</span>
+          <span class="text-xs text-gray-500 font-medium">Heures</span>
+        </div>
+        <div class="bg-rose-50/90 p-3 sm:p-4 rounded-2xl border border-pink-100">
+          <span id="up-minutes" class="text-2xl sm:text-4xl font-bold text-rose-500 block">00</span>
+          <span class="text-xs text-gray-500 font-medium">Minutes</span>
+        </div>
+        <div class="bg-rose-50/90 p-3 sm:p-4 rounded-2xl border border-pink-100">
+          <span id="up-seconds" class="text-2xl sm:text-4xl font-bold text-rose-500 block">00</span>
+          <span class="text-xs text-gray-500 font-medium">Secondes</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOUTON CÂLIN & CARTES "OUVRE QUAND..." -->
+    <section class="bg-white/90 backdrop-blur-md p-6 sm:p-8 rounded-3xl shadow-xl border border-pink-100 text-center space-y-6">
+      <div>
+        <h2 class="font-hand text-3xl sm:text-4xl text-pink-500 mb-2">Besoin d'un câlin ? 🫂</h2>
+        <p class="text-xs text-gray-400 mb-4">Appuie ici dès que tu penses à moi ou que je te manque</p>
+        <button onclick="sendHug()" class="bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white font-semibold px-8 py-3.5 rounded-full shadow-lg transition transform active:scale-95 hover:scale-105 text-sm sm:text-base">
+          Envoyer un câlin ❤️
+        </button>
+        <p id="hug-counter" class="text-sm font-medium text-pink-600 mt-3">Chargement des câlins...</p>
+      </div>
+
+      <div class="pt-6 border-t border-pink-100">
+        <h3 class="font-hand text-2xl sm:text-3xl text-pink-500 mb-4">Ouvre quand... ✉️</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <button onclick="openWhen(0)" class="bg-pink-50 hover:bg-pink-100 border border-pink-200 rounded-2xl p-4 transition text-sm font-medium text-pink-700 shadow-sm">
+            💌 Je te manque
+          </button>
+          <button onclick="openWhen(1)" class="bg-pink-50 hover:bg-pink-100 border border-pink-200 rounded-2xl p-4 transition text-sm font-medium text-pink-700 shadow-sm">
+            🌙 Tu ne dors pas
+          </button>
+          <button onclick="openWhen(2)" class="bg-pink-50 hover:bg-pink-100 border border-pink-200 rounded-2xl p-4 transition text-sm font-medium text-pink-700 shadow-sm">
+            🥺 Tu es triste
+          </button>
+        </div>
+        <div id="open-when-box" class="hidden mt-4 bg-rose-50/90 border-2 border-dashed border-rose-300 rounded-2xl p-4 text-sm text-gray-700 italic fade-in"></div>
+      </div>
+    </section>
+    
+
     <!-- NOTES & PETITS MOTS EN TEMPS RÉEL -->
     <section class="bg-white/90 backdrop-blur-md p-6 sm:p-8 rounded-3xl shadow-xl border border-pink-100">
       <h2 class="font-hand text-3xl sm:text-4xl text-pink-500 mb-2 text-center">Tes petites notes 📝</h2>
@@ -316,6 +369,7 @@
         listenVideos();
         listenTimeline();
         listenNotes();
+        listenHugs();
       } else {
         document.getElementById("error-msg").classList.remove("hidden");
       }
@@ -700,6 +754,42 @@
     }
 
     setInterval(createFallingItem, 450);
+
+    // 7. COMPTEUR "DEPUIS LE DÉBUT" (21 NOVEMBRE 2025)
+    const startDate = new Date("2025-11-21T00:00:00").getTime();
+    function updateCountup() {
+      const now = new Date().getTime();
+      const diff = Math.max(0, now - startDate);
+      document.getElementById("up-days").innerText = String(Math.floor(diff / (1000 * 60 * 60 * 24))).padStart(2, "0");
+      document.getElementById("up-hours").innerText = String(Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))).padStart(2, "0");
+      document.getElementById("up-minutes").innerText = String(Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, "0");
+      document.getElementById("up-seconds").innerText = String(Math.floor((diff % (1000 * 60)) / 1000)).padStart(2, "0");
+    }
+    setInterval(updateCountup, 1000);
+    updateCountup();
+
+    // 8. COMPTEUR DE CÂLINS EN TEMPS RÉEL (FIREBASE)
+    function listenHugs() {
+      db.ref("hugs").on("value", (snapshot) => {
+        const count = snapshot.val() || 0;
+        document.getElementById("hug-counter").innerText = `${count} câlin${count > 1 ? "s" : ""} envoyé${count > 1 ? "s" : ""} ❤️`;
+      });
+    }
+    function sendHug() {
+      db.ref("hugs").transaction((current) => (current || 0) + 1);
+    }
+
+    // 9. CARTES "OUVRE QUAND..."
+    const openWhenMessages = [
+      "Ferme les yeux 2 secondes et imagine que je te serre très fort dans mes bras. Je pense à toi aussi, à chaque instant. ❤️",
+      "Si tu n'arrives pas à dormir, envoie-moi un petit message ou écoute ma voix. Tu es en sécurité dans mon cœur, même à distance. 🌙",
+      "Rappelle-toi à quel point tu es incroyable, forte et aimée. Tout va passer, et je serai toujours là pour te faire sourire. 🥺❤️"
+    ];
+    function openWhen(index) {
+      const box = document.getElementById("open-when-box");
+      box.innerText = openWhenMessages[index];
+      box.classList.remove("hidden");
+    }
   </script>
 </body>
 </html>
