@@ -3,9 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pour Lina ❤️</title>
+  <title>Pour Nina ❤️</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Firebase Compat SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
     body {
       font-family: 'Poppins', sans-serif;
@@ -52,8 +55,9 @@
 
   <!-- CONTENEUR DES CŒURS & ÉTOILES -->
   <div id="falling-container"></div>
+
   <!-- ÉCRAN DE VERROUILLAGE -->
-  <div id="lock-screen" class="min-h-screen flex items-center justify-center p-4">
+  <div id="lock-screen" class="relative z-10 min-h-screen flex items-center justify-center p-4">
     <div class="bg-white/90 backdrop-blur-md p-8 rounded-3xl shadow-2xl max-w-sm w-full text-center border border-pink-100 fade-in">
       <div class="w-16 h-16 bg-pink-100 text-pink-500 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl shadow-inner">
         🔒
@@ -78,7 +82,7 @@
   </div>
 
   <!-- CONTENU PRINCIPAL -->
-  <main id="main-content" class="hidden max-w-3xl mx-auto px-4 py-10 space-y-10 fade-in">
+  <main id="main-content" class="relative z-10 hidden max-w-3xl mx-auto px-4 py-10 space-y-10 fade-in">
 
     <!-- EN-TÊTE -->
     <header class="text-center space-y-2">
@@ -120,7 +124,7 @@
           Modifier la date des retrouvailles
         </button>
         <div id="date-editor" class="hidden mt-3 flex items-center justify-center gap-2 flex-wrap">
-         <input type="datetime-local" id="custom-date" class="px-3 py-1.5 rounded-lg border border-pink-200 text-sm focus:outline-none focus:ring-2 focus:ring-pink-400" />
+          <input type="datetime-local" id="custom-date" class="px-3 py-1.5 rounded-lg border border-pink-200 text-sm focus:outline-none focus:ring-2 focus:ring-pink-400" />
           <button onclick="saveCustomDate()" class="bg-pink-500 hover:bg-pink-600 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">
             Enregistrer
           </button>
@@ -128,7 +132,7 @@
       </div>
     </section>
 
-    <!-- CARROUSEL DE PHOTOS (STOCKÉES EN TEMPS RÉEL DANS FIREBASE) -->
+    <!-- CARROUSEL DE PHOTOS (FIREBASE) -->
     <section class="bg-white/90 backdrop-blur-md p-6 sm:p-8 rounded-3xl shadow-xl border border-pink-100 text-center">
       <h2 class="font-hand text-3xl sm:text-4xl text-pink-500 mb-4">Nos plus beaux souvenirs 📸</h2>
       <div class="relative w-full h-80 sm:h-[420px] rounded-2xl overflow-hidden bg-pink-50 flex items-center justify-center border border-pink-100 shadow-inner">
@@ -147,7 +151,6 @@
       </div>
       <p id="photo-counter" class="text-xs text-gray-400 mt-3 hidden"></p>
 
-      <!-- Champs Date, Note & Bouton Ajouter une photo -->
       <div class="mt-5 max-w-md mx-auto space-y-2">
         <div class="flex flex-col sm:flex-row gap-2">
           <input type="text" id="photo-date-input" placeholder="Date (ex: 06/12/2025)" class="sm:w-40 px-3 py-2 rounded-xl border border-pink-200 text-xs focus:outline-none focus:ring-2 focus:ring-pink-400" />
@@ -161,7 +164,6 @@
       </div>
     </section>
 
-
     <!-- VIDÉO SOUVENIR (GOOGLE DRIVE) -->
     <section class="bg-white/90 backdrop-blur-md p-6 sm:p-8 rounded-3xl shadow-xl border border-pink-100 text-center">
       <h2 class="font-hand text-3xl sm:text-4xl text-pink-500 mb-4">Notre vidéo souvenir 🎥</h2>
@@ -172,8 +174,6 @@
           allow="autoplay; fullscreen"
           allowfullscreen
         ></iframe>
-
-        <!-- TAMPON DATE & NOTE -->
         <div class="absolute top-3 left-3 -rotate-2 bg-white/85 backdrop-blur-sm border-2 border-dashed border-rose-400 text-rose-600 px-3 py-1.5 rounded-lg shadow-lg text-left max-w-[70%] pointer-events-none">
           <span class="block text-[11px] font-bold uppercase tracking-widest text-rose-500">Souvenir spécial</span>
           <span class="block font-hand text-lg leading-tight text-gray-800">Pour toi ❤️</span>
@@ -185,7 +185,7 @@
     <section class="bg-white/90 backdrop-blur-md p-6 sm:p-8 rounded-3xl shadow-xl border border-pink-100">
       <h2 class="font-hand text-3xl sm:text-4xl text-pink-500 mb-8 text-center">Notre Histoire ✨</h2>
       <div id="timeline-list" class="relative border-l-2 border-pink-200 ml-3 sm:ml-6 space-y-8">
-        <!-- 15 Novembre -->
+        <!-- 15 Novembre 2004 -->
         <div class="relative pl-6 sm:pl-8">
           <div class="absolute -left-[9px] top-1 w-4 h-4 bg-pink-500 rounded-full ring-4 ring-pink-100"></div>
           <span class="text-xs font-semibold text-pink-500 uppercase tracking-wide">15 Novembre 2004</span>
@@ -195,13 +195,13 @@
           </p>
         </div>
 
-        <!-- 21 Novembre 2025 -->
+        <!-- Février 2025 -->
         <div class="relative pl-6 sm:pl-8">
           <div class="absolute -left-[9px] top-1 w-4 h-4 bg-rose-400 rounded-full ring-4 ring-pink-100"></div>
-          <span class="text-xs font-semibold text-pink-500 uppercase tracking-wide">fev 2025</span>
+          <span class="text-xs font-semibold text-pink-500 uppercase tracking-wide">Février 2025</span>
           <h3 class="text-lg font-semibold text-gray-800">Notre toute première rencontre ❤️</h3>
           <p class="text-gray-600 text-sm mt-1">
-           Un premier regard, un premier sourire, et le début de la plus belle des histoires sans même le savoir.
+            Un premier regard, un premier sourire, et le début de la plus belle des histoires sans même le savoir.
           </p>
         </div>
 
@@ -253,7 +253,7 @@
       </div>
     </section>
 
-<!-- COMPTEUR DEPUIS LE DÉBUT -->
+    <!-- COMPTEUR DEPUIS LE DÉBUT -->
     <section class="bg-white/90 backdrop-blur-md p-6 sm:p-8 rounded-3xl shadow-xl border border-pink-100 text-center">
       <h2 class="font-hand text-3xl sm:text-4xl text-pink-500 mb-2">Ensemble depuis le 21 Novembre 2025 💕</h2>
       <p class="text-xs text-gray-400 mb-5">Et chaque jour est encore plus beau que le précédent</p>
@@ -277,14 +277,13 @@
       </div>
     </section>
 
-    <!-- BOUTON CÂLIN & CARTES "OUVRE QUAND..." -->
-   <section id="hug-section" class="bg-white/90 backdrop-blur-md p-6 sm:p-8 rounded-3xl shadow-xl border border-pink-100 text-center space-y-6 transition-all duration-700">
- <div>
+    <!-- BATAILLE DE CÂLINS & CARTES "OUVRE QUAND..." -->
+    <section id="hug-section" class="bg-white/90 backdrop-blur-md p-6 sm:p-8 rounded-3xl shadow-xl border border-pink-100 text-center space-y-6 transition-all duration-700">
+      <div>
         <h2 class="font-hand text-3xl sm:text-4xl text-pink-500 mb-2">Bataille de câlins 🫂</h2>
         <p class="text-xs text-gray-400 mb-3">Qui envoie le plus d'amour ? ❤️</p>
         <p id="last-hug-label" class="text-xs text-rose-400 italic mb-4">Aucun câlin envoyé pour l'instant...</p>
 
-        <!-- LES DEUX BOUTONS -->
         <div class="flex flex-col sm:flex-row items-center justify-center gap-3 mb-4">
           <button onclick="sendHug('lina')" class="w-full sm:w-auto bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white font-semibold px-6 py-3 rounded-full shadow-lg transition transform active:scale-95 hover:scale-105 text-sm">
             Câlin de Lina 💗
@@ -294,7 +293,6 @@
           </button>
         </div>
 
-        <!-- SCORE & BARRE DE PROGRESSION -->
         <div class="max-w-sm mx-auto space-y-2 mt-4">
           <div class="flex justify-between text-xs font-semibold">
             <span class="text-pink-600">Lina : <span id="hug-lina">0</span></span>
@@ -324,7 +322,7 @@
         <div id="open-when-box" class="hidden mt-4 bg-rose-50/90 border-2 border-dashed border-rose-300 rounded-2xl p-4 text-sm text-gray-700 italic fade-in"></div>
       </div>
     </section>
-    
+
     <!-- 10. BUCKET LIST ("À FAIRE ENSEMBLE") EN TEMPS RÉEL -->
     <section class="bg-white/90 backdrop-blur-md p-6 sm:p-8 rounded-3xl shadow-xl border border-pink-100">
       <h2 class="font-hand text-3xl sm:text-4xl text-pink-500 mb-2 text-center">À faire ensemble ✅</h2>
@@ -349,25 +347,21 @@
       <div id="bucket-list-container" class="space-y-2.5"></div>
     </section>
 
-    
-          <!-- 11. GÉNÉRATEUR "POURQUOI JE T'AIME" (FIREBASE) -->
+    <!-- 11. GÉNÉRATEUR "POURQUOI JE T'AIME" (FIREBASE) -->
     <section class="bg-white/90 backdrop-blur-md p-6 sm:p-8 rounded-3xl shadow-xl border border-pink-100 text-center">
-      ...
-      <button onclick="showRandomReason()" ...>
+      <h2 class="font-hand text-3xl sm:text-4xl text-pink-500 mb-2">Pourquoi je t'aime 💌</h2>
+      <p class="text-xs text-gray-400 mb-5">Clique pour découvrir une nouvelle raison</p>
+
+      <div id="reason-box" class="min-h-[80px] flex items-center justify-center bg-pink-50/90 border border-pink-200 rounded-2xl p-5 mb-5 text-gray-700 font-medium text-sm sm:text-base transition-all duration-300">
+        Appuie sur le bouton ci-dessous... ❤️
+      </div>
+
+      <button
+        onclick="showRandomReason()"
+        class="bg-gradient-to-r from-rose-400 to-pink-500 hover:from-rose-500 hover:to-pink-600 text-white font-semibold px-7 py-3 rounded-full shadow-md transition transform active:scale-95 hover:scale-105 text-sm"
+      >
         Une autre raison ✨
       </button>
-
-      <!-- AJOUTER UNE RAISON EN DIRECT -->
-      <div class="mt-6 pt-5 border-t border-pink-100 max-w-md mx-auto flex flex-col sm:flex-row gap-2">
-        <input type="text" id="reason-input" ... />
-        <button onclick="addReason()" ...>+ Ajouter</button>
-      </div>
-    </section>  <!-- ⬅️ HÉTHI T'SAKER SECTION 11 -->
-
-    <!-- 12. MINI-QUIZ "EST-CE QUE TU TE SOUVIENS ?" -->
-    <section class="bg-white/90 backdrop-blur-md p-6 sm:p-8 rounded-3xl shadow-xl border border-pink-100 text-center">
-      ...
-    </section>  <!-- ⬅️ HÉTHI T'SAKER SECTION 12 -->
 
       <!-- AJOUTER UNE RAISON EN DIRECT -->
       <div class="mt-6 pt-5 border-t border-pink-100 max-w-md mx-auto flex flex-col sm:flex-row gap-2">
@@ -387,63 +381,77 @@
       </div>
     </section>
 
-    
-    <!-- NOTES & PETITS MOTS EN TEMPS RÉEL -->
-    <section class="bg-white/90 backdrop-blur-md p-6 sm:p-8 rounded-3xl shadow-xl border border-pink-100">
-      <h2 class="font-hand text-3xl sm:text-4xl text-pink-500 mb-2 text-center">Tes petites notes 📝</h2>
-      <p class="text-xs text-gray-400 text-center mb-5">Écris ici ce que tu ressens, une envie, ou un petit mot doux...</p>
-      
-      <div class="flex flex-col sm:flex-row gap-2 mb-6">
-        <input type="text" id="note-input" placeholder="Écris une petite note..." class="flex-1 px-4 py-2.5 rounded-xl border border-pink-200 text-sm focus:outline-none focus:ring-2 focus:ring-pink-400" onkeydown="if(event.key==='Enter') addNote()" />
-        <button onclick="addNote()" class="bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white text-sm font-semibold px-6 py-2.5 rounded-xl transition shadow-sm">
-          Ajouter
+    <!-- 12. MINI-QUIZ "EST-CE QUE TU TE SOUVIENS ?" -->
+    <section class="bg-white/90 backdrop-blur-md p-6 sm:p-8 rounded-3xl shadow-xl border border-pink-100 text-center">
+      <h2 class="font-hand text-3xl sm:text-4xl text-pink-500 mb-2">Tu te souviens ? 🎮</h2>
+      <p class="text-xs text-gray-400 mb-5">Un petit quiz rien que pour nous deux</p>
+
+      <div id="quiz-box" class="max-w-md mx-auto">
+        <p id="quiz-question" class="text-base font-semibold text-gray-700 mb-4"></p>
+        <div id="quiz-options" class="grid grid-cols-1 gap-2.5"></div>
+        <p id="quiz-feedback" class="text-sm font-medium mt-4 min-h-[24px]"></p>
+        <button id="quiz-next-btn" onclick="nextQuizQuestion()" class="hidden mt-3 bg-gradient-to-r from-pink-500 to-rose-500 text-white text-sm font-semibold px-6 py-2.5 rounded-full shadow-md transition hover:scale-105">
+          Question suivante ➡️
         </button>
       </div>
+    </section>
 
+    <!-- NOTES DOUCES -->
+    <section class="bg-white/90 backdrop-blur-md p-6 sm:p-8 rounded-3xl shadow-xl border border-pink-100">
+      <h2 class="font-hand text-3xl sm:text-4xl text-pink-500 mb-2 text-center">Petits mots doux 📝</h2>
+      <p class="text-xs text-gray-400 text-center mb-5">Laisse un petit mot quand tu veux</p>
+      <div class="flex flex-col sm:flex-row gap-2 mb-5">
+        <input
+          type="text"
+          id="note-input"
+          placeholder="Écris un petit mot..."
+          class="flex-1 px-4 py-2.5 rounded-xl border border-pink-200 text-sm focus:outline-none focus:ring-2 focus:ring-pink-400"
+          onkeydown="if(event.key==='Enter') addNote()"
+        />
+        <button
+          onclick="addNote()"
+          class="bg-pink-500 hover:bg-pink-600 text-white text-sm font-semibold px-6 py-2.5 rounded-xl transition"
+        >
+          Envoyer ❤️
+        </button>
+      </div>
       <div id="notes-container" class="space-y-3"></div>
     </section>
 
-    <!-- LETTRE D'AMOUR -->
-    <section class="bg-white/90 backdrop-blur-md p-8 sm:p-10 rounded-3xl shadow-xl border border-pink-100 relative overflow-hidden">
-      <div class="absolute -top-6 -right-6 text-7xl opacity-10 select-none">💌</div>
-      <h2 class="font-hand text-3xl sm:text-4xl text-pink-500 mb-5 text-center">Ma lettre pour toi 💌</h2>
-      <div class="text-gray-700 leading-relaxed space-y-4 text-sm sm:text-base">
-        <p>Ma chère Lina,</p>
-        <p>La distance n'est qu'un chiffre quand on a quelqu'un comme toi dans sa vie. Même si on est loin l'un de l'autre en ce moment, tu es la première personne à laquelle je pense le matin et la dernière avant de m'endormir.</p>
-        <p>Chaque message, chaque appel et chaque sourire échangé rendent l'attente plus douce et me rappellent à quel point j'ai de la chance de t'avoir. J'ai créé cette petite page rien que pour toi, pour que tu aies un endroit à nous où revenir dès que je te manque.</p>
-        <p>J'ai tellement hâte de te retrouver très bientôt et de continuer à écrire notre histoire ensemble.</p>
-        <p class="font-hand text-3xl text-pink-600 pt-2 text-right">Je t'aime très fort ❤️</p>
-      </div>
-    </section>
-
-    <footer class="text-center text-xs text-gray-500 pb-6">
-      Fait avec tout mon amour pour Lina ✨
+    <footer class="text-center text-xs text-pink-700/70 pb-6">
+      Fait avec tout mon amour pour toi, Nina ❤️
     </footer>
   </main>
 
-  <!-- FIREBASE -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-
   <script>
+    // 0. CONFIGURATION FIREBASE
     const firebaseConfig = {
-      apiKey: "AIzaSyBh8UEXbzOXxL-q382lzpQ53Rxi--BP1tw",
-      authDomain: "for-my-girl-68413.firebaseapp.com",
-      databaseURL: "https://for-my-girl-68413-default-rtdb.europe-west1.firebasedatabase.app",
-      projectId: "for-my-girl-68413",
-      storageBucket: "for-my-girl-68413.firebasestorage.app",
-      messagingSenderId: "837190456474",
-      appId: "1:837190456474:web:9f6fdaf5d588ff76cb7b23"
+      databaseURL: "https://for-my-girl-68413-default-rtdb.europe-west1.firebasedatabase.app"
     };
-
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
 
-   // 1. MOT DE PASSE (LU DEPUIS FIREBASE)
+    // EFFET PLUIE DE CŒURS & ÉTOILES
+    function spawnFallingItem() {
+      const container = document.getElementById("falling-container");
+      if (!container) return;
+      const item = document.createElement("span");
+      const symbols = ["❤️", "💕", "💗", "✨", "⭐", "💖"];
+      item.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+      item.className = "falling-item";
+      item.style.left = Math.random() * 100 + "vw";
+      item.style.fontSize = (12 + Math.random() * 14) + "px";
+      const duration = 5 + Math.random() * 5;
+      item.style.animationDuration = duration + "s";
+      container.appendChild(item);
+      setTimeout(() => item.remove(), duration * 1000);
+    }
+    setInterval(spawnFallingItem, 600);
+
+    // 1. MOT DE PASSE (LU DEPUIS FIREBASE)
     function checkPass() {
       const val = document.getElementById("pass-input").value.trim();
       const errorMsg = document.getElementById("error-msg");
-
       if (!val) return;
 
       db.ref("secretCode").once("value").then((snapshot) => {
@@ -454,12 +462,11 @@
           document.getElementById("main-content").classList.remove("hidden");
           listenCountdown();
           listenHugs();
+          listenBucketList();
+          listenReasons();
           listenPhotos();
           listenTimeline();
           listenNotes();
-          listenBucketList();
-          listenReasons();
-          
         } else {
           errorMsg.classList.remove("hidden");
         }
@@ -468,37 +475,26 @@
         errorMsg.classList.remove("hidden");
       });
     }
-// 2. COMPTE À REBOURS EN TEMPS RÉEL (FIREBASE - DATE & HEURE)
-    const defaultDate = "2027-02-14T00:00";
-    let savedDate = defaultDate;
 
-    function formatForInput(val) {
-      if (!val) return defaultDate;
-      return val.includes("T") ? val.slice(0, 16) : val + "T00:00";
-    }
+    // 2. COMPTE À REBOURS
+    let targetTimestamp = null;
+    let countdownInterval = null;
 
     function listenCountdown() {
       db.ref("targetDate").on("value", (snapshot) => {
-        const val = snapshot.val();
-        savedDate = formatForInput(val);
-        document.getElementById("custom-date").value = savedDate;
+        const val = snapshot.val() || "2026-12-25T18:00";
+        targetTimestamp = new Date(val).getTime();
+        document.getElementById("custom-date").value = val;
+        if (countdownInterval) clearInterval(countdownInterval);
         updateCountdown();
+        countdownInterval = setInterval(updateCountdown, 1000);
       });
     }
 
-    function getTargetTime() {
-      return new Date(formatForInput(savedDate)).getTime();
-    }
-
     function updateCountdown() {
+      if (!targetTimestamp) return;
       const now = new Date().getTime();
-      const diff = getTargetTime() - now;
-      if (diff <= 0) {
-        ["days","hours","minutes","seconds"].forEach(id => document.getElementById(id).innerText = "00");
-        document.getElementById("target-date-label").innerText = "C'est le grand jour ! ❤️";
-        return;
-      }
-      document.getElementById("target-date-label").innerText = "Chaque seconde me rapproche de toi";
+      const diff = Math.max(0, targetTimestamp - now);
       document.getElementById("days").innerText = String(Math.floor(diff / (1000 * 60 * 60 * 24))).padStart(2, "0");
       document.getElementById("hours").innerText = String(Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))).padStart(2, "0");
       document.getElementById("minutes").innerText = String(Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, "0");
@@ -507,29 +503,123 @@
 
     function toggleDateEditor() {
       document.getElementById("date-editor").classList.toggle("hidden");
-      document.getElementById("custom-date").value = formatForInput(savedDate);
     }
 
     function saveCustomDate() {
-      const newVal = document.getElementById("custom-date").value;
-      if (newVal) {
-        db.ref("targetDate").set(newVal).then(() => {
-          document.getElementById("date-editor").classList.add("hidden");
-        });
+      const val = document.getElementById("custom-date").value;
+      if (!val) return;
+      db.ref("targetDate").set(val);
+      document.getElementById("date-editor").classList.add("hidden");
+    }
+
+    // 3. CARROUSEL DE PHOTOS (FIREBASE BASE64)
+    let photos = [];
+    let currentSlide = 0;
+
+    function listenPhotos() {
+      db.ref("photos").on("value", (snapshot) => {
+        const data = snapshot.val();
+        const imgEl = document.getElementById("slide-img");
+        const loadingMsg = document.getElementById("loading-msg");
+        const prevBtn = document.getElementById("prev-btn");
+        const nextBtn = document.getElementById("next-btn");
+        const delBtn = document.getElementById("del-photo-btn");
+        const counterEl = document.getElementById("photo-counter");
+        const stampEl = document.getElementById("photo-stamp");
+
+        if (!data) {
+          photos = [];
+          imgEl.classList.add("hidden");
+          prevBtn.classList.add("hidden");
+          nextBtn.classList.add("hidden");
+          delBtn.classList.add("hidden");
+          counterEl.classList.add("hidden");
+          stampEl.classList.add("hidden");
+          loadingMsg.innerText = "Aucune photo pour l'instant... Ajoutes-en une ! 📸";
+          loadingMsg.classList.remove("hidden");
+          return;
+        }
+
+        photos = Object.entries(data).map(([key, val]) => ({ key, ...val }));
+        if (currentSlide >= photos.length) currentSlide = 0;
+        loadingMsg.classList.add("hidden");
+        imgEl.classList.remove("hidden");
+        prevBtn.classList.remove("hidden");
+        nextBtn.classList.remove("hidden");
+        delBtn.classList.remove("hidden");
+        counterEl.classList.remove("hidden");
+        showSlide(currentSlide);
+      });
+    }
+
+    function showSlide(idx) {
+      if (photos.length === 0) return;
+      const p = photos[idx];
+      document.getElementById("slide-img").src = p.url;
+      document.getElementById("photo-counter").innerText = `${idx + 1} / ${photos.length}`;
+
+      const stampEl = document.getElementById("photo-stamp");
+      const stampDate = document.getElementById("stamp-date");
+      const stampNote = document.getElementById("stamp-note");
+      if (p.date || p.note) {
+        stampDate.innerText = p.date || "";
+        stampNote.innerText = p.note || "";
+        stampEl.classList.remove("hidden");
+      } else {
+        stampEl.classList.add("hidden");
       }
     }
 
-    setInterval(updateCountdown, 1000);
-    updateCountdown();
-    
-    // 3. TIMELINE EN TEMPS RÉEL (FIREBASE)
+    function prevSlide() {
+      if (photos.length === 0) return;
+      currentSlide = (currentSlide - 1 + photos.length) % photos.length;
+      showSlide(currentSlide);
+    }
+
+    function nextSlide() {
+      if (photos.length === 0) return;
+      currentSlide = (currentSlide + 1) % photos.length;
+      showSlide(currentSlide);
+    }
+
+    function uploadPhotoToFirebase(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const status = document.getElementById("upload-status");
+      status.innerText = "Envoi en cours...";
+      status.classList.remove("hidden");
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const date = document.getElementById("photo-date-input").value.trim();
+        const note = document.getElementById("photo-note-input").value.trim();
+        db.ref("photos").push({ url: e.target.result, date, note }).then(() => {
+          status.innerText = "Photo ajoutée ! ❤️";
+          document.getElementById("photo-date-input").value = "";
+          document.getElementById("photo-note-input").value = "";
+          setTimeout(() => status.classList.add("hidden"), 2500);
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function deleteCurrentPhoto() {
+      if (photos.length === 0) return;
+      const p = photos[currentSlide];
+      db.ref("photos/" + p.key).remove();
+    }
+
+    // 4. TIMELINE PERSONNALISÉE (FIREBASE)
     function listenTimeline() {
       db.ref("timeline").on("value", (snapshot) => {
         const container = document.getElementById("custom-timeline-items");
         const data = snapshot.val();
-        if (!data) { container.innerHTML = ""; return; }
+        if (!data) {
+          container.innerHTML = "";
+          return;
+        }
         container.innerHTML = Object.entries(data).map(([key, item]) => `
-          <div class="relative pl-6 sm:pl-8 group">
+          <div class="relative pl-6 sm:pl-8">
             <div class="absolute -left-[9px] top-1 w-4 h-4 bg-pink-400 rounded-full ring-4 ring-pink-100"></div>
             <div class="flex justify-between items-start gap-2">
               <div>
@@ -537,12 +627,13 @@
                 <h3 class="text-lg font-semibold text-gray-800">${item.title}</h3>
                 <p class="text-gray-600 text-sm mt-1">${item.desc}</p>
               </div>
-              <button onclick="deleteTimelineItem('${key}')" class="text-xs text-gray-300 hover:text-rose-500 transition">✕</button>
+              <button onclick="deleteTimelineItem('${key}')" class="text-xs text-gray-300 hover:text-rose-500">✕</button>
             </div>
           </div>
         `).join("");
       });
     }
+
     function addTimelineItem() {
       const date = document.getElementById("tl-date").value.trim();
       const title = document.getElementById("tl-title").value.trim();
@@ -554,300 +645,40 @@
       document.getElementById("tl-desc").value = "";
       document.getElementById("add-date-form").classList.add("hidden");
     }
-    function deleteTimelineItem(key) { db.ref("timeline/" + key).remove(); }
 
-    // 4. NOTES EN TEMPS RÉEL (FIREBASE)
+    function deleteTimelineItem(key) {
+      db.ref("timeline/" + key).remove();
+    }
+
+    // 5. NOTES DOUCES (FIREBASE)
     function listenNotes() {
       db.ref("notes").on("value", (snapshot) => {
         const container = document.getElementById("notes-container");
         const data = snapshot.val();
         if (!data) {
-          container.innerHTML = `<p class="text-xs text-gray-400 text-center italic">Aucune note pour l'instant.</p>`;
+          container.innerHTML = `<p class="text-xs text-gray-400 text-center italic">Aucun mot doux pour l'instant...</p>`;
           return;
         }
-        const entries = Object.entries(data).reverse();
-        container.innerHTML = entries.map(([key, n]) => `
-          <div class="bg-pink-50/80 border border-pink-100 rounded-2xl p-4 flex justify-between items-start gap-3">
-            <div>
-              <p class="text-sm text-gray-700">${n.text}</p>
-              <span class="text-[11px] text-pink-400 mt-1 block">${n.time}</span>
-            </div>
-            <button onclick="deleteNote('${key}')" class="text-xs text-gray-300 hover:text-rose-500 transition">✕</button>
+        container.innerHTML = Object.entries(data).reverse().map(([key, item]) => `
+          <div class="flex items-center justify-between gap-3 bg-pink-50/80 border border-pink-100 rounded-2xl px-4 py-3 text-sm text-gray-700">
+            <span>${item.text}</span>
+            <button onclick="deleteNote('${key}')" class="text-xs text-gray-300 hover:text-rose-500">✕</button>
           </div>
         `).join("");
       });
     }
+
     function addNote() {
       const input = document.getElementById("note-input");
       const text = input.value.trim();
       if (!text) return;
-      const time = new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-      db.ref("notes").push({ text, time });
+      db.ref("notes").push({ text });
       input.value = "";
     }
-    function deleteNote(key) { db.ref("notes/" + key).remove(); }
 
-    // 5. CARROUSEL DE PHOTOS EN TEMPS RÉEL (FIREBASE + TAMPON DATE & NOTE)
-    let photos = [];
-    let currentIndex = 0;
-    let slideInterval = null;
-
-    function showSlide(index) {
-      if (photos.length === 0) return;
-      currentIndex = (index + photos.length) % photos.length;
-      const current = photos[currentIndex];
-      document.getElementById("slide-img").src = current.data;
-      document.getElementById("photo-counter").textContent = `Photo ${currentIndex + 1} / ${photos.length}`;
-
-      const stamp = document.getElementById("photo-stamp");
-      const stampDate = document.getElementById("stamp-date");
-      const stampNote = document.getElementById("stamp-note");
-      if (current.date || current.note) {
-        stampDate.textContent = current.date || "";
-        stampNote.textContent = current.note || "";
-        stamp.classList.remove("hidden");
-      } else {
-        stamp.classList.add("hidden");
-      }
+    function deleteNote(key) {
+      db.ref("notes/" + key).remove();
     }
-    function nextSlide() { showSlide(currentIndex + 1); resetTimer(); }
-    function prevSlide() { showSlide(currentIndex - 1); resetTimer(); }
-    function resetTimer() {
-      if (slideInterval) clearInterval(slideInterval);
-      if (photos.length > 1) {
-        slideInterval = setInterval(() => showSlide(currentIndex + 1), 3500);
-      }
-    }
-
-    function listenPhotos() {
-      const imgEl = document.getElementById("slide-img");
-      const msgEl = document.getElementById("loading-msg");
-      const prevBtn = document.getElementById("prev-btn");
-      const nextBtn = document.getElementById("next-btn");
-      const delBtn = document.getElementById("del-photo-btn");
-      const counter = document.getElementById("photo-counter");
-      const stamp = document.getElementById("photo-stamp");
-
-      db.ref("photos").on("value", (snapshot) => {
-        const data = snapshot.val();
-        if (!data) {
-          photos = [];
-          imgEl.classList.add("hidden");
-          prevBtn.classList.add("hidden");
-          nextBtn.classList.add("hidden");
-          delBtn.classList.add("hidden");
-          counter.classList.add("hidden");
-          stamp.classList.add("hidden");
-          msgEl.classList.remove("hidden");
-          msgEl.textContent = "Aucune photo pour l'instant. Clique sur « + Ajouter une photo » !";
-          return;
-        }
-        photos = Object.entries(data).map(([key, val]) => ({
-          key,
-          data: val.data,
-          date: val.date || "",
-          note: val.note || ""
-        }));
-        msgEl.classList.add("hidden");
-        imgEl.classList.remove("hidden");
-        prevBtn.classList.remove("hidden");
-        nextBtn.classList.remove("hidden");
-        delBtn.classList.remove("hidden");
-        counter.classList.remove("hidden");
-        if (currentIndex >= photos.length) currentIndex = 0;
-        showSlide(currentIndex);
-        resetTimer();
-      });
-    }
-
-    function uploadPhotoToFirebase(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const dateVal = document.getElementById("photo-date-input").value.trim();
-      const noteVal = document.getElementById("photo-note-input").value.trim();
-      const status = document.getElementById("upload-status");
-      status.classList.remove("hidden");
-      status.textContent = "Compression et envoi en cours...";
-
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const img = new Image();
-        img.onload = function() {
-          const canvas = document.createElement("canvas");
-          const MAX_WIDTH = 900;
-          let width = img.width;
-          let height = img.height;
-          if (width > MAX_WIDTH) {
-            height *= MAX_WIDTH / width;
-            width = MAX_WIDTH;
-          }
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, width, height);
-          const base64 = canvas.toDataURL("image/jpeg", 0.72);
-
-          db.ref("photos").push({
-            data: base64,
-            date: dateVal,
-            note: noteVal,
-            createdAt: Date.now()
-          }).then(() => {
-            status.textContent = "Photo ajoutée ! ❤️";
-            document.getElementById("photo-date-input").value = "";
-            document.getElementById("photo-note-input").value = "";
-            setTimeout(() => status.classList.add("hidden"), 2500);
-          }).catch(() => {
-            status.textContent = "Erreur lors de l'envoi. Vérifie les règles Firebase.";
-          });
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-      event.target.value = "";
-    }
-
-    function deleteCurrentPhoto() {
-      if (photos.length === 0) return;
-      const key = photos[currentIndex].key;
-      if (confirm("Supprimer cette photo ?")) {
-        db.ref("photos/" + key).remove();
-      }
-    }
-
-    // 6. CARROUSEL DE VIDÉOS EN TEMPS RÉEL (FIREBASE + TAMPON DATE & NOTE)
-    let videos = [];
-    let currentVideoIndex = 0;
-
-    function showVideo(index) {
-      if (videos.length === 0) return;
-      currentVideoIndex = (index + videos.length) % videos.length;
-      const current = videos[currentVideoIndex];
-      const videoEl = document.getElementById("slide-video");
-      videoEl.src = current.data;
-      document.getElementById("video-counter").textContent = `Vidéo ${currentVideoIndex + 1} / ${videos.length}`;
-
-      const stamp = document.getElementById("video-stamp");
-      const stampDate = document.getElementById("video-stamp-date");
-      const stampNote = document.getElementById("video-stamp-note");
-      if (current.date || current.note) {
-        stampDate.textContent = current.date || "";
-        stampNote.textContent = current.note || "";
-        stamp.classList.remove("hidden");
-      } else {
-        stamp.classList.add("hidden");
-      }
-    }
-
-    function nextVideo() { showVideo(currentVideoIndex + 1); }
-    function prevVideo() { showVideo(currentVideoIndex - 1); }
-
-    function listenVideos() {
-      const videoEl = document.getElementById("slide-video");
-      const msgEl = document.getElementById("video-loading-msg");
-      const prevBtn = document.getElementById("prev-video-btn");
-      const nextBtn = document.getElementById("next-video-btn");
-      const delBtn = document.getElementById("del-video-btn");
-      const counter = document.getElementById("video-counter");
-      const stamp = document.getElementById("video-stamp");
-
-      db.ref("videos").on("value", (snapshot) => {
-        const data = snapshot.val();
-        if (!data) {
-          videos = [];
-          videoEl.pause();
-          videoEl.src = "";
-          videoEl.classList.add("hidden");
-          prevBtn.classList.add("hidden");
-          nextBtn.classList.add("hidden");
-          delBtn.classList.add("hidden");
-          counter.classList.add("hidden");
-          stamp.classList.add("hidden");
-          msgEl.classList.remove("hidden");
-          msgEl.textContent = "Aucune vidéo pour l'instant. Clique sur « + Ajouter une vidéo » !";
-          return;
-        }
-        videos = Object.entries(data).map(([key, val]) => ({
-          key,
-          data: val.data,
-          date: val.date || "",
-          note: val.note || ""
-        }));
-        msgEl.classList.add("hidden");
-        videoEl.classList.remove("hidden");
-        prevBtn.classList.remove("hidden");
-        nextBtn.classList.remove("hidden");
-        delBtn.classList.remove("hidden");
-        counter.classList.remove("hidden");
-        if (currentVideoIndex >= videos.length) currentVideoIndex = 0;
-        showVideo(currentVideoIndex);
-      });
-    }
-
-    function uploadVideoToFirebase(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const status = document.getElementById("video-upload-status");
-      status.classList.remove("hidden");
-
-      // Limite de sécurité pour Firebase Realtime Database (~7 Mo max avant encodage Base64)
-      const MAX_MB = 7;
-      if (file.size > MAX_MB * 1024 * 1024) {
-        status.textContent = `Vidéo trop lourde (${(file.size / 1024 / 1024).toFixed(1)} Mo). Max recommandé : ${MAX_MB} Mo.`;
-        event.target.value = "";
-        return;
-      }
-
-      const dateVal = document.getElementById("video-date-input").value.trim();
-      const noteVal = document.getElementById("video-note-input").value.trim();
-      status.textContent = "Envoi de la vidéo en cours...";
-
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        db.ref("videos").push({
-          data: e.target.result,
-          date: dateVal,
-          note: noteVal,
-          createdAt: Date.now()
-        }).then(() => {
-          status.textContent = "Vidéo ajoutée ! ❤️";
-          document.getElementById("video-date-input").value = "";
-          document.getElementById("video-note-input").value = "";
-          setTimeout(() => status.classList.add("hidden"), 2500);
-        }).catch(() => {
-          status.textContent = "Erreur lors de l'envoi (vidéo trop lourde ou règles Firebase).";
-        });
-      };
-      reader.readAsDataURL(file);
-      event.target.value = "";
-    }
-
-    function deleteCurrentVideo() {
-      if (videos.length === 0) return;
-      const key = videos[currentVideoIndex].key;
-      if (confirm("Supprimer cette vidéo ?")) {
-        db.ref("videos/" + key).remove();
-      }
-    }
-
-    // 7. EFFET CŒURS & ÉTOILES QUI TOMBENT
-    const fallingContainer = document.getElementById("falling-container");
-    const symbols = ["❤️", "💖", "✨", "⭐", "🌸"];
-
-    function createFallingItem() {
-      const el = document.createElement("span");
-      el.classList.add("falling-item");
-      el.innerText = symbols[Math.floor(Math.random() * symbols.length)];
-      el.style.left = Math.random() * 100 + "vw";
-      el.style.fontSize = (Math.random() * 14 + 12) + "px";
-      const duration = Math.random() * 5 + 5; // entre 5s et 10s
-      el.style.animationDuration = duration + "s";
-
-      fallingContainer.appendChild(el);
-      setTimeout(() => el.remove(), duration * 1000);
-    }
-
-    setInterval(createFallingItem, 450);
 
     // 7. COMPTEUR "DEPUIS LE DÉBUT" (21 NOVEMBRE 2025)
     const startDate = new Date("2025-11-21T00:00:00").getTime();
@@ -862,7 +693,7 @@
     setInterval(updateCountup, 1000);
     updateCountup();
 
-// 8. BATAILLE DE CÂLINS (LINA vs SLIM) EN TEMPS RÉEL (FIREBASE)
+    // 8. BATAILLE DE CÂLINS (LINA vs SLIM) EN TEMPS RÉEL (FIREBASE)
     function listenHugs() {
       db.ref("hugStats").on("value", (snapshot) => {
         const data = snapshot.val() || { lina: 0, slim: 0 };
@@ -887,7 +718,7 @@
             section.style.background = `linear-gradient(90deg, rgba(252, 231, 243, 0.95) 0%, rgba(252, 231, 243, 0.95) ${linaPct}%, rgba(224, 242, 254, 0.95) ${linaPct}%, rgba(224, 242, 254, 0.95) 100%)`;
           }
         }
-        
+
         const winnerEl = document.getElementById("hug-winner");
         if (lina > slim) {
           winnerEl.innerText = `Lina mène avec +${lina - slim} câlin${lina - slim > 1 ? "s" : ""} ! 👑💗`;
@@ -926,6 +757,7 @@
       const sender = who === "lina" ? "Lina 💗" : "Slim 💙";
       db.ref("lastHug").set(`${sender} le ${now}`);
     }
+
     // 9. CARTES "OUVRE QUAND..."
     const openWhenMessages = [
       "Ferme les yeux 2 secondes et imagine que je te serre très fort dans mes bras. Je pense à toi aussi, à chaque instant. ❤️",
@@ -937,7 +769,8 @@
       box.innerText = openWhenMessages[index];
       box.classList.remove("hidden");
     }
-        // 10. BUCKET LIST ("À FAIRE ENSEMBLE") EN TEMPS RÉEL (FIREBASE)
+
+    // 10. BUCKET LIST ("À FAIRE ENSEMBLE") EN TEMPS RÉEL (FIREBASE)
     function listenBucketList() {
       db.ref("bucketList").on("value", (snapshot) => {
         const container = document.getElementById("bucket-list-container");
@@ -1022,7 +855,7 @@
       input.value = "";
     }
 
-        // 12. MINI-QUIZ "EST-CE QUE TU TE SOUVIENS ?"
+    // 12. MINI-QUIZ "EST-CE QUE TU TE SOUVIENS ?"
     const quizQuestions = [
       {
         q: "C'est quand notre début officiel ? ❤️",
@@ -1031,7 +864,7 @@
       },
       {
         q: "Quand est-ce qu'on s'est rencontrés pour la première fois ? ✨",
-        options: ["Juin 2025", "Juillet 2025", "Septembre 2025"],
+        options: ["Janvier 2025", "Février 2025", "Juillet 2025"],
         answer: 1
       },
       {
@@ -1098,7 +931,6 @@
     }
 
     loadQuizQuestion();
-
   </script>
 </body>
 </html>
