@@ -573,11 +573,31 @@
     }
     setInterval(spawnFallingItem, 600);
 
-    // 1. AUTHENTIFICATION & BIENVENUE PERSONNALISÉ
+    // 1. AUTHENTIFICATION, BIENVENUE & AUTEUR (SLIM / LINA)
     const USER_NAMES = {
       "slim.gassara@gmail.com": "Slim 💙",
       "linafakhfakh428@gmail.com": "Lina 💗"
     };
+
+    function getCurrentAuthor() {
+      const user = auth.currentUser;
+      if (!user || !user.email) return "inconnu";
+      const email = user.email.toLowerCase();
+      if (email === "slim.gassara@gmail.com") return "slim";
+      if (email === "linafakhfakh428@gmail.com") return "lina";
+      return email.split("@")[0];
+    }
+
+    function renderAuthorBadge(author) {
+      if (!author) return "";
+      if (author === "slim") {
+        return `<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-100 text-blue-700 border border-blue-200">Slim 💙</span>`;
+      }
+      if (author === "lina") {
+        return `<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-pink-100 text-pink-700 border border-pink-200">Lina 💗</span>`;
+      }
+      return `<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-gray-100 text-gray-600">${author}</span>`;
+    }
 
     function startApp(user) {
       document.getElementById("lock-screen").classList.add("hidden");
@@ -716,8 +736,8 @@
       document.getElementById("slide-img").src = p.url;
       document.getElementById("photo-counter").innerText = `${idx + 1} / ${photos.length}`;
       const stampEl = document.getElementById("photo-stamp");
-      if (p.date || p.note) {
-        document.getElementById("stamp-date").innerText = p.date || "";
+      if (p.date || p.note || p.by) {
+        document.getElementById("stamp-date").innerHTML = `${p.date || ""} ${renderAuthorBadge(p.by)}`;
         document.getElementById("stamp-note").innerText = p.note || "";
         stampEl.classList.remove("hidden");
       } else {
@@ -748,7 +768,13 @@
       reader.onload = function (e) {
         const date = document.getElementById("photo-date-input").value.trim();
         const note = document.getElementById("photo-note-input").value.trim();
-        db.ref("photos").push({ url: e.target.result, date, note }).then(() => {
+        db.ref("photos").push({
+          url: e.target.result,
+          date,
+          note,
+          by: getCurrentAuthor(),
+          createdAt: Date.now()
+        }).then(() => {
           status.innerText = "Photo ajoutée ! ❤️";
           document.getElementById("photo-date-input").value = "";
           document.getElementById("photo-note-input").value = "";
@@ -772,19 +798,25 @@
           container.innerHTML = `<p class="text-xs text-gray-400 italic pl-6 sm:pl-8">Aucun moment enregistré pour l'instant...</p>`;
           return;
         }
-        container.innerHTML = Object.entries(data).map(([key, item]) => `
-          <div class="relative pl-6 sm:pl-8">
-            <div class="absolute -left-[9px] top-1 w-4 h-4 bg-pink-500 rounded-full ring-4 ring-pink-100"></div>
-            <div class="flex justify-between items-start gap-2">
-              <div>
-                <span class="text-xs font-semibold text-pink-500 uppercase tracking-wide">${item.date}</span>
-                <h3 class="text-lg font-semibold text-gray-800">${item.title}</h3>
-                <p class="text-gray-600 text-sm mt-1">${item.desc}</p>
+        container.innerHTML = Object.entries(data).map(([key, item]) => {
+          const dotColor = item.by === "slim" ? "bg-blue-500 ring-blue-100" : "bg-pink-500 ring-pink-100";
+          return `
+            <div class="relative pl-6 sm:pl-8">
+              <div class="absolute -left-[9px] top-1 w-4 h-4 ${dotColor} rounded-full ring-4"></div>
+              <div class="flex justify-between items-start gap-2">
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-xs font-semibold text-pink-500 uppercase tracking-wide">${item.date}</span>
+                    ${renderAuthorBadge(item.by)}
+                  </div>
+                  <h3 class="text-lg font-semibold text-gray-800">${item.title}</h3>
+                  <p class="text-gray-600 text-sm mt-1">${item.desc}</p>
+                </div>
+                <button onclick="deleteTimelineItem('${key}')" class="text-xs text-gray-300 hover:text-rose-500">✕</button>
               </div>
-              <button onclick="deleteTimelineItem('${key}')" class="text-xs text-gray-300 hover:text-rose-500">✕</button>
             </div>
-          </div>
-        `).join("");
+          `;
+        }).join("");
       });
     }
 
@@ -793,7 +825,13 @@
       const title = document.getElementById("tl-title").value.trim();
       const desc = document.getElementById("tl-desc").value.trim();
       if (!date || !title) return;
-      db.ref("timeline").push({ date, title, desc });
+      db.ref("timeline").push({
+        date,
+        title,
+        desc,
+        by: getCurrentAuthor(),
+        createdAt: Date.now()
+      });
       document.getElementById("tl-date").value = "";
       document.getElementById("tl-title").value = "";
       document.getElementById("tl-desc").value = "";
@@ -813,12 +851,22 @@
           container.innerHTML = `<p class="text-xs text-gray-400 text-center italic">Aucun mot doux pour l'instant...</p>`;
           return;
         }
-        container.innerHTML = Object.entries(data).reverse().map(([key, item]) => `
-          <div class="flex items-center justify-between gap-3 bg-pink-50/80 border border-pink-100 rounded-2xl px-4 py-3 text-sm text-gray-700">
-            <span>${item.text}</span>
-            <button onclick="deleteNote('${key}')" class="text-xs text-gray-300 hover:text-rose-500">✕</button>
-          </div>
-        `).join("");
+        container.innerHTML = Object.entries(data).reverse().map(([key, item]) => {
+          const borderColor = item.by === "slim"
+            ? "border-blue-200 bg-blue-50/70"
+            : item.by === "lina"
+              ? "border-pink-200 bg-pink-50/80"
+              : "border-pink-100 bg-pink-50/80";
+          return `
+            <div class="flex items-center justify-between gap-3 ${borderColor} border rounded-2xl px-4 py-3 text-sm text-gray-700">
+              <div class="flex items-center gap-2 flex-wrap">
+                ${renderAuthorBadge(item.by)}
+                <span>${item.text}</span>
+              </div>
+              <button onclick="deleteNote('${key}')" class="text-xs text-gray-300 hover:text-rose-500">✕</button>
+            </div>
+          `;
+        }).join("");
       });
     }
 
@@ -826,7 +874,11 @@
       const input = document.getElementById("note-input");
       const text = input.value.trim();
       if (!text) return;
-      db.ref("notes").push({ text });
+      db.ref("notes").push({
+        text,
+        by: getCurrentAuthor(),
+        createdAt: Date.now()
+      });
       input.value = "";
     }
 
@@ -920,9 +972,10 @@
         }
         container.innerHTML = Object.entries(data).map(([key, item]) => `
           <div class="flex items-center justify-between gap-3 bg-pink-50/70 border border-pink-100 rounded-2xl px-4 py-3 transition">
-            <label class="flex items-center gap-3 cursor-pointer flex-1">
+            <label class="flex items-center gap-3 cursor-pointer flex-1 flex-wrap">
               <input type="checkbox" ${item.done ? "checked" : ""} onchange="toggleBucketItem('${key}', this.checked)" class="w-4 h-4 accent-pink-500 rounded cursor-pointer" />
               <span class="text-sm ${item.done ? "line-through text-gray-400" : "text-gray-700"}">${item.text}</span>
+              ${renderAuthorBadge(item.by)}
             </label>
             <button onclick="deleteBucketItem('${key}')" class="text-xs text-gray-300 hover:text-rose-500 transition">✕</button>
           </div>
@@ -934,7 +987,12 @@
       const input = document.getElementById("bucket-input");
       const text = input.value.trim();
       if (!text) return;
-      db.ref("bucketList").push({ text, done: false });
+      db.ref("bucketList").push({
+        text,
+        done: false,
+        by: getCurrentAuthor(),
+        createdAt: Date.now()
+      });
       input.value = "";
     }
 
@@ -958,7 +1016,7 @@
           document.getElementById("reason-box").innerText = "Aucune raison pour l'instant... Ajoutes-en une ! ❤️";
           return;
         }
-        reasons = Object.values(data);
+        reasons = Object.values(data).map(r => typeof r === "string" ? { text: r, by: null } : r);
         if (lastReasonIndex === -1 && reasons.length > 0) {
           document.getElementById("reason-box").innerText = "Appuie sur le bouton ci-dessous... ❤️";
         }
@@ -974,9 +1032,10 @@
       lastReasonIndex = idx;
 
       const box = document.getElementById("reason-box");
+      const item = reasons[idx];
       box.style.opacity = "0";
       setTimeout(() => {
-        box.innerText = reasons[idx];
+        box.innerHTML = `<div class="space-y-2"><p>${item.text}</p>${item.by ? `<div>${renderAuthorBadge(item.by)}</div>` : ""}</div>`;
         box.style.opacity = "1";
       }, 150);
     }
@@ -985,7 +1044,11 @@
       const input = document.getElementById("reason-input");
       const text = input.value.trim();
       if (!text) return;
-      db.ref("reasons").push(text);
+      db.ref("reasons").push({
+        text,
+        by: getCurrentAuthor(),
+        createdAt: Date.now()
+      });
       input.value = "";
     }
 
@@ -1100,7 +1163,7 @@
       const item = sessionQuestions[currentQuiz];
       stepLabel.innerText = `Question ${currentQuiz + 1} / ${total}`;
       progressBar.style.width = `${Math.round(((currentQuiz + 1) / total) * 100)}%`;
-      qEl.innerText = item.q;
+      qEl.innerHTML = `${item.q} ${item.by ? `<span class="ml-1">${renderAuthorBadge(item.by)}</span>` : ""}`;
       optEl.innerHTML = item.options.map((opt, idx) => `
         <button onclick="checkQuizAnswer(${idx}, this)" class="quiz-btn bg-pink-50 hover:bg-pink-100 border border-pink-200 text-gray-700 font-medium py-3 px-4 rounded-xl text-sm transition">
           ${opt}
@@ -1148,7 +1211,13 @@
       if (!q || !o0 || !o1 || !o2) return;
 
       const path = mode === "spicy" ? "quizSpicy" : "quizQuestions";
-      db.ref(path).push({ q, options: [o0, o1, o2], answer }).then(() => {
+      db.ref(path).push({
+        q,
+        options: [o0, o1, o2],
+        answer,
+        by: getCurrentAuthor(),
+        createdAt: Date.now()
+      }).then(() => {
         document.getElementById("new-q-text").value = "";
         document.getElementById("new-q-opt0").value = "";
         document.getElementById("new-q-opt1").value = "";
