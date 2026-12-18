@@ -365,6 +365,22 @@
         Une autre raison ✨
       </button>
 
+    <!-- 12. MINI-QUIZ "EST-CE QUE TU TE SOUVIENS ?" -->
+    <section class="bg-white/90 backdrop-blur-md p-6 sm:p-8 rounded-3xl shadow-xl border border-pink-100 text-center">
+      <h2 class="font-hand text-3xl sm:text-4xl text-pink-500 mb-2">Tu te souviens ? 🎮</h2>
+      <p class="text-xs text-gray-400 mb-5">Un petit quiz rien que pour nous deux</p>
+
+      <div id="quiz-box" class="max-w-md mx-auto">
+        <p id="quiz-question" class="text-base font-semibold text-gray-700 mb-4"></p>
+        <div id="quiz-options" class="grid grid-cols-1 gap-2.5"></div>
+        <p id="quiz-feedback" class="text-sm font-medium mt-4 min-h-[24px]"></p>
+        <button id="quiz-next-btn" onclick="nextQuizQuestion()" class="hidden mt-3 bg-gradient-to-r from-pink-500 to-rose-500 text-white text-sm font-semibold px-6 py-2.5 rounded-full shadow-md transition hover:scale-105">
+          Question suivante ➡️
+        </button>
+      </div>
+    </section>
+
+      
       <!-- AJOUTER UNE RAISON EN DIRECT -->
       <div class="mt-6 pt-5 border-t border-pink-100 max-w-md mx-auto flex flex-col sm:flex-row gap-2">
         <input
@@ -1017,6 +1033,83 @@
       db.ref("reasons").push(text);
       input.value = "";
     }
+
+        // 12. MINI-QUIZ "EST-CE QUE TU TE SOUVIENS ?"
+    const quizQuestions = [
+      {
+        q: "C'est quand notre début officiel ? ❤️",
+        options: ["15 Novembre 2025", "21 Novembre 2025", "06 Décembre 2025"],
+        answer: 1
+      },
+      {
+        q: "Quand est-ce qu'on s'est rencontrés pour la première fois ? ✨",
+        options: ["Juin 2025", "Juillet 2025", "Septembre 2025"],
+        answer: 1
+      },
+      {
+        q: "C'est qui qui envoie le plus de câlins ? 🫂",
+        options: ["Lina 💗", "Slim 💙", "On s'aime autant ❤️"],
+        answer: 2
+      }
+    ];
+
+    let currentQuiz = 0;
+    let quizScore = 0;
+
+    function loadQuizQuestion() {
+      const qEl = document.getElementById("quiz-question");
+      const optEl = document.getElementById("quiz-options");
+      const fbEl = document.getElementById("quiz-feedback");
+      const nextBtn = document.getElementById("quiz-next-btn");
+
+      fbEl.innerText = "";
+      nextBtn.classList.add("hidden");
+
+      if (currentQuiz >= quizQuestions.length) {
+        qEl.innerText = `Bravo ! Ton score : ${quizScore} / ${quizQuestions.length} 🎉`;
+        optEl.innerHTML = `<button onclick="restartQuiz()" class="bg-pink-100 hover:bg-pink-200 text-pink-700 font-semibold py-2.5 rounded-xl text-sm transition">Rejouer 🔄</button>`;
+        return;
+      }
+
+      const item = quizQuestions[currentQuiz];
+      qEl.innerText = item.q;
+      optEl.innerHTML = item.options.map((opt, idx) => `
+        <button onclick="checkQuizAnswer(${idx})" class="quiz-btn bg-pink-50 hover:bg-pink-100 border border-pink-200 text-gray-700 font-medium py-3 px-4 rounded-xl text-sm transition">
+          ${opt}
+        </button>
+      `).join("");
+    }
+
+    function checkQuizAnswer(selected) {
+      const item = quizQuestions[currentQuiz];
+      const fbEl = document.getElementById("quiz-feedback");
+      const buttons = document.querySelectorAll(".quiz-btn");
+      buttons.forEach(b => b.disabled = true);
+
+      if (selected === item.answer) {
+        quizScore++;
+        fbEl.innerText = "Bravo ! Tu te souviens de tout 💖";
+        fbEl.className = "text-sm font-semibold text-pink-600 mt-4 min-h-[24px]";
+      } else {
+        fbEl.innerText = `Raté ! C'était : "${item.options[item.answer]}" 🥺`;
+        fbEl.className = "text-sm font-semibold text-rose-500 mt-4 min-h-[24px]";
+      }
+
+      document.getElementById("quiz-next-btn").classList.remove("hidden");
+    }
+
+    function nextQuizQuestion() {
+      currentQuiz++;
+      loadQuizQuestion();
+    }
+
+    function restartQuiz() {
+      currentQuiz = 0;
+      quizScore = 0;
+      loadQuizQuestion();
+    }
+
+    loadQuizQuestion();
 
   </script>
 </body>
