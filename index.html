@@ -7,6 +7,9 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <!-- Firebase Compat SDK -->
+ 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
@@ -93,20 +96,13 @@
         🔒
       </div>
       <h1 class="font-hand text-5xl text-pink-600 mb-2">Pour Lina</h1>
-      <p class="text-gray-500 text-sm mb-6">Entre notre date secrète pour ouvrir ta surprise</p>
-      <input
-        type="text"
-        id="pass-input"
-        placeholder="Ex: 01/01"
-        class="w-full px-4 py-3 rounded-xl border border-pink-200 focus:outline-none focus:ring-2 focus:ring-pink-400 text-center text-lg tracking-widest mb-4"
-        onkeydown="if(event.key==='Enter') checkPass()"
-      />
-      <button
-        onclick="checkPass()"
-        class="w-full bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white font-semibold py-3 rounded-xl transition transform hover:scale-[1.02] shadow-md"
-      >
-        Ouvrir ❤️
-      </button>
+      <p class="text-gray-500 text-sm mb-6">Merci de se connecter</p>
+     <input type="email" id="login-email" autocomplete="email" placeholder="Ton email"
+  class="w-full px-4 py-3 rounded-xl border border-pink-200 focus:outline-none focus:ring-2 focus:ring-pink-400 text-center mb-3" />
+<input type="password" id="pass-input" autocomplete="current-password" placeholder="Mot de passe"
+  class="w-full px-4 py-3 rounded-xl border border-pink-200 focus:outline-none focus:ring-2 focus:ring-pink-400 text-center mb-4"
+  onkeydown="if(event.key==='Enter') checkPass()" />
+    
       <p id="error-msg" class="text-rose-500 text-sm mt-3 hidden">Code incorrect, réessaie mon cœur 😉</p>
     </div>
   </div>
@@ -119,6 +115,14 @@
       <span class="inline-block px-4 py-1 bg-white/80 text-pink-600 rounded-full text-xs font-semibold tracking-wider uppercase shadow-sm border border-pink-100">
         Notre petit coin à nous
       </span>
+      <div class="flex items-center justify-center gap-2 flex-wrap">
+        <span id="welcome-badge" class="inline-block px-4 py-1 bg-white/90 text-pink-600 rounded-full text-xs font-semibold tracking-wider shadow-sm border border-pink-100">
+          Bienvenue ❤️
+        </span>
+        <button onclick="logout()" class="px-3 py-1 bg-pink-50 hover:bg-pink-100 text-gray-500 hover:text-rose-600 rounded-full text-[11px] font-medium border border-pink-200 transition">
+          Déconnexion 🚪
+        </button>
+      </div>
       <h1 class="font-hand text-5xl sm:text-6xl text-pink-600 drop-shadow-sm">
         Pour toi, Nina ❤️
       </h1>
@@ -547,44 +551,70 @@
     setInterval(spawnFallingItem, 600);
 
     // 1. MOT DE PASSE (DÉVERROUILLAGE IMMÉDIAT SUR 21/11 + FIREBASE)
+// 1. Garder la session ouverte automatiquement (pas besoin de retaper le mot de passe)
+auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch((e) => console.error(e));
+
+// Mapping des emails vers les prénoms affichés en haut
+const USER_NAMES = {
+  "slim.gassara@gmail.com": "Slim 💙",
+  "linafakhfakh428@gmail.com": "Lina 💗"
+};
+
+function startApp(user) {
+  document.getElementById("lock-screen").classList.add("hidden");
+  document.getElementById("main-content").classList.remove("hidden");
+
+  // Afficher "Bienvenue Slim" ou "Bienvenue Lina"
+  const badge = document.getElementById("welcome-badge");
+  if (badge && user && user.email) {
+    const email = user.email.toLowerCase();
+    const displayName = USER_NAMES[email] || email.split("@")[0];
+    badge.innerText = `Bienvenue ${displayName}`;
+  }
+
+  try { listenCountdown(); } catch (e) { console.error(e); }
+  try { listenHugs(); } catch (e) { console.error(e); }
+  try { listenBucketList(); } catch (e) { console.error(e); }
+  try { listenReasons(); } catch (e) { console.error(e); }
+  try { listenPhotos(); } catch (e) { console.error(e); }
+  try { listenTimeline(); } catch (e) { console.error(e); }
+  try { listenNotes(); } catch (e) { console.error(e); }
+  try { listenQuizData(); } catch (e) { console.error(e); }
+}
+
+// Vérifie automatiquement si l'utilisateur est déjà connecté
+auth.onAuthStateChanged((user) => {
+  if (user) {
+    startApp(user);
+  } else {
+    document.getElementById("main-content").classList.add("hidden");
+    document.getElementById("lock-screen").classList.remove("hidden");
+  }
+});
+// CONNEXION SÉCURISÉE VIA FIREBASE AUTH
     function checkPass() {
-      const val = document.getElementById("pass-input").value.trim();
+      const email = document.getElementById("login-email").value.trim();
+      const password = document.getElementById("pass-input").value;
       const errorMsg = document.getElementById("error-msg");
-      if (!val) return;
 
-      const unlock = () => {
-        errorMsg.classList.add("hidden");
-        document.getElementById("lock-screen").classList.add("hidden");
-        document.getElementById("main-content").classList.remove("hidden");
-        try { listenCountdown(); } catch (e) { console.error(e); }
-        try { listenHugs(); } catch (e) { console.error(e); }
-        try { listenBucketList(); } catch (e) { console.error(e); }
-        try { listenReasons(); } catch (e) { console.error(e); }
-        try { listenPhotos(); } catch (e) { console.error(e); }
-        try { listenTimeline(); } catch (e) { console.error(e); }
-        try { listenNotes(); } catch (e) { console.error(e); }
-        try { listenQuizData(); } catch (e) { console.error(e); }
-      };
-
-      if (val === "21/11") {
-        unlock();
+      if (!email || !password) {
+        errorMsg.innerText = "Entre ton email et ton mot de passe 😉";
+        errorMsg.classList.remove("hidden");
         return;
       }
 
-      db.ref("secretCode").once("value").then((snapshot) => {
-        const realCode = String(snapshot.val() || "21/11").trim();
-        if (val === realCode) {
-          unlock();
-        } else {
-          errorMsg.innerText = "Code incorrect, réessaie mon cœur 😉";
+      auth.signInWithEmailAndPassword(email, password)
+        .then(() => {
+          errorMsg.classList.add("hidden");
+          // Pas besoin d'appeler startApp() ici :
+          // auth.onAuthStateChanged s'en charge automatiquement !
+        })
+        .catch((err) => {
+          errorMsg.innerText = "Email ou mot de passe incorrect 🔒";
           errorMsg.classList.remove("hidden");
-        }
-      }).catch(() => {
-        errorMsg.innerText = "Erreur de connexion, réessaie...";
-        errorMsg.classList.remove("hidden");
-      });
+          console.error(err);
+        });
     }
-
     // 2. COMPTE À REBOURS
     let targetTimestamp = null;
     let countdownInterval = null;
