@@ -361,11 +361,39 @@
       </div>
     </section>
 
-    <!-- 12. MINI-QUIZ "EST-CE QUE TU TE SOUVIENS ?" -->
+  <!-- 12. MINI-QUIZ (CLASSIQUE + MODE -18) -->
     <section class="bg-white/90 backdrop-blur-md p-6 sm:p-8 rounded-3xl shadow-xl border border-pink-100 text-center">
       <h2 class="font-hand text-3xl sm:text-4xl text-pink-500 mb-2">Tu te souviens ? 🎮</h2>
-      <p class="text-xs text-gray-400 mb-5">Un petit quiz rien que pour nous deux</p>
+      <p class="text-xs text-gray-400 mb-4">Choisis ton mode et teste ta mémoire !</p>
 
+      <!-- ONGLETS DES 2 MODES -->
+      <div class="flex justify-center gap-2 mb-5">
+        <button id="tab-classic" onclick="switchQuizMode('classic')" class="px-5 py-2 rounded-full text-xs font-semibold bg-gradient-to-r from-pink-500 to-rose-500 text-white shadow-md transition">
+          Classique ❤️
+        </button>
+        <button id="tab-spicy" onclick="switchQuizMode('spicy')" class="px-5 py-2 rounded-full text-xs font-semibold bg-pink-50 text-pink-600 border border-pink-200 hover:bg-pink-100 transition">
+          Mode -18 🔥
+        </button>
+      </div>
+
+      <!-- STATS / RECORD (CLASSIQUE) -->
+      <div id="quiz-stats-bar" class="flex justify-center gap-4 text-[11px] font-medium text-gray-500 mb-4">
+        <span>🏆 Record : <strong id="quiz-best" class="text-pink-600">0/3</strong></span>
+        <span>🎮 Parties : <strong id="quiz-games" class="text-pink-600">0</strong></span>
+      </div>
+
+      <!-- BARRE DE PROGRESSION -->
+      <div id="quiz-progress-wrap" class="max-w-md mx-auto mb-4">
+        <div class="flex justify-between text-[11px] text-gray-400 mb-1">
+          <span id="quiz-step-label">Question 1 / 3</span>
+          <span id="quiz-mode-badge" class="font-semibold text-pink-500">Classique</span>
+        </div>
+        <div class="w-full h-2 bg-pink-100 rounded-full overflow-hidden">
+          <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-pink-500 to-rose-500 transition-all duration-500" style="width: 33%"></div>
+        </div>
+      </div>
+
+      <!-- ZONE DU QUIZ -->
       <div id="quiz-box" class="max-w-md mx-auto">
         <p id="quiz-question" class="text-base font-semibold text-gray-700 mb-4"></p>
         <div id="quiz-options" class="grid grid-cols-1 gap-2.5"></div>
@@ -374,8 +402,34 @@
           Question suivante ➡️
         </button>
       </div>
-    </section>
 
+      <!-- FORMULAIRE AJOUTER UNE QUESTION (EN DIRECT) -->
+      <div class="mt-6 pt-5 border-t border-pink-100 text-center">
+        <button onclick="document.getElementById('add-quiz-form').classList.toggle('hidden')" class="bg-pink-100 hover:bg-pink-200 text-pink-700 text-xs font-semibold px-5 py-2 rounded-full transition">
+          + Ajouter une question
+        </button>
+
+        <div id="add-quiz-form" class="hidden mt-4 max-w-md mx-auto bg-pink-50/70 p-4 rounded-2xl border border-pink-100 space-y-2.5 text-left">
+          <select id="new-q-mode" class="w-full px-3 py-2 rounded-xl border border-pink-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-pink-400">
+            <option value="classic">Classique ❤️</option>
+            <option value="spicy">Mode -18 🔥</option>
+          </select>
+          <input type="text" id="new-q-text" placeholder="La question..." class="w-full px-3 py-2 rounded-xl border border-pink-200 text-xs focus:outline-none focus:ring-2 focus:ring-pink-400" />
+          <input type="text" id="new-q-opt0" placeholder="Choix 1" class="w-full px-3 py-2 rounded-xl border border-pink-200 text-xs focus:outline-none focus:ring-2 focus:ring-pink-400" />
+          <input type="text" id="new-q-opt1" placeholder="Choix 2" class="w-full px-3 py-2 rounded-xl border border-pink-200 text-xs focus:outline-none focus:ring-2 focus:ring-pink-400" />
+          <input type="text" id="new-q-opt2" placeholder="Choix 3" class="w-full px-3 py-2 rounded-xl border border-pink-200 text-xs focus:outline-none focus:ring-2 focus:ring-pink-400" />
+          <select id="new-q-answer" class="w-full px-3 py-2 rounded-xl border border-pink-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-pink-400">
+            <option value="0">Bonne réponse : Choix 1</option>
+            <option value="1">Bonne réponse : Choix 2</option>
+            <option value="2">Bonne réponse : Choix 3</option>
+          </select>
+          <button onclick="addQuizQuestion()" class="w-full bg-gradient-to-r from-pink-500 to-rose-500 text-white text-xs font-semibold py-2.5 rounded-xl transition hover:scale-[1.01]">
+            Enregistrer la question ❤️
+          </button>
+        </div>
+      </div>
+    </section>
+    
     <!-- NOTES DOUCES -->
     <section class="bg-white/90 backdrop-blur-md p-6 sm:p-8 rounded-3xl shadow-xl border border-pink-100">
       <h2 class="font-hand text-3xl sm:text-4xl text-pink-500 mb-2 text-center">Petits mots doux 📝</h2>
@@ -884,44 +938,119 @@
       input.value = "";
     }
 
-    // 12. MINI-QUIZ
-    const quizQuestions = [
-      {
-        q: "C'est quand notre début officiel ? ❤️",
-        options: ["15 Novembre 2025", "21 Novembre 2025", "06 Décembre 2025"],
-        answer: 1
-      },
-      {
-        q: "Quand est-ce qu'on s'est rencontrés pour la première fois ? ✨",
-        options: ["Janvier 2025", "Février 2025", "Juillet 2025"],
-        answer: 1
-      },
-      {
-        q: "C'est qui qui envoie le plus de câlins ? 🫂",
-        options: ["Lina 💗", "Slim 💙", "On s'aime autant ❤️"],
-        answer: 2
-      }
-    ];
-
+   // 12. MINI-QUIZ (CLASSIQUE + MODE -18, 3 QUESTIONS ALÉATOIRES, RECORD FIREBASE)
+    let allClassicQuestions = [];
+    let allSpicyQuestions = [];
+    let activeQuizMode = "classic"; // "classic" ou "spicy"
+    let sessionQuestions = [];
     let currentQuiz = 0;
     let quizScore = 0;
+
+    function listenQuizData() {
+      db.ref("quizQuestions").on("value", (snapshot) => {
+        const data = snapshot.val();
+        allClassicQuestions = data ? Object.entries(data).map(([key, val]) => ({ key, ...val })) : [];
+        if (activeQuizMode === "classic" && sessionQuestions.length === 0) startQuizSession();
+      });
+
+      db.ref("quizSpicy").on("value", (snapshot) => {
+        const data = snapshot.val();
+        allSpicyQuestions = data ? Object.entries(data).map(([key, val]) => ({ key, ...val })) : [];
+        if (activeQuizMode === "spicy" && sessionQuestions.length === 0) startQuizSession();
+      });
+
+      db.ref("quizStats").on("value", (snapshot) => {
+        const stats = snapshot.val() || { bestScore: 0, gamesPlayed: 0 };
+        document.getElementById("quiz-best").innerText = `${stats.bestScore || 0}/3`;
+        document.getElementById("quiz-games").innerText = stats.gamesPlayed || 0;
+      });
+    }
+
+    function switchQuizMode(mode) {
+      activeQuizMode = mode;
+      const tabC = document.getElementById("tab-classic");
+      const tabS = document.getElementById("tab-spicy");
+      const statsBar = document.getElementById("quiz-stats-bar");
+      const badge = document.getElementById("quiz-mode-badge");
+
+      if (mode === "classic") {
+        tabC.className = "px-5 py-2 rounded-full text-xs font-semibold bg-gradient-to-r from-pink-500 to-rose-500 text-white shadow-md transition";
+        tabS.className = "px-5 py-2 rounded-full text-xs font-semibold bg-pink-50 text-pink-600 border border-pink-200 hover:bg-pink-100 transition";
+        statsBar.classList.remove("hidden");
+        badge.innerText = "Classique ❤️";
+      } else {
+        tabS.className = "px-5 py-2 rounded-full text-xs font-semibold bg-gradient-to-r from-rose-600 to-red-600 text-white shadow-md transition";
+        tabC.className = "px-5 py-2 rounded-full text-xs font-semibold bg-pink-50 text-pink-600 border border-pink-200 hover:bg-pink-100 transition";
+        statsBar.classList.add("hidden");
+        badge.innerText = "Mode -18 🔥";
+      }
+      startQuizSession();
+    }
+
+    function startQuizSession() {
+      const pool = activeQuizMode === "classic" ? [...allClassicQuestions] : [...allSpicyQuestions];
+      // Mélange aléatoire et sélection de 3 questions max
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      sessionQuestions = pool.slice(0, 3);
+      currentQuiz = 0;
+      quizScore = 0;
+      loadQuizQuestion();
+    }
 
     function loadQuizQuestion() {
       const qEl = document.getElementById("quiz-question");
       const optEl = document.getElementById("quiz-options");
       const fbEl = document.getElementById("quiz-feedback");
       const nextBtn = document.getElementById("quiz-next-btn");
+      const stepLabel = document.getElementById("quiz-step-label");
+      const progressBar = document.getElementById("quiz-progress-bar");
 
       fbEl.innerText = "";
       nextBtn.classList.add("hidden");
 
-      if (currentQuiz >= quizQuestions.length) {
-        qEl.innerText = `Bravo ! Ton score : ${quizScore} / ${quizQuestions.length} 🎉`;
-        optEl.innerHTML = `<button onclick="restartQuiz()" class="bg-pink-100 hover:bg-pink-200 text-pink-700 font-semibold py-2.5 rounded-xl text-sm transition">Rejouer 🔄</button>`;
+      if (sessionQuestions.length === 0) {
+        stepLabel.innerText = "Aucune question";
+        progressBar.style.width = "0%";
+        qEl.innerText = activeQuizMode === "spicy"
+          ? "Aucune question -18 pour l'instant... Ajoutes-en une en bas ! 🔥"
+          : "Aucune question dans la base... Ajoutes-en une ! ❤️";
+        optEl.innerHTML = "";
         return;
       }
 
-      const item = quizQuestions[currentQuiz];
+      const total = sessionQuestions.length;
+      if (currentQuiz >= total) {
+        stepLabel.innerText = "Terminé !";
+        progressBar.style.width = "100%";
+
+        let msg = "";
+        if (quizScore === total) msg = "Parfait ! Tu connais tout par cœur, tu gagnes un gros câlin + resto ! 👑";
+        else if (quizScore >= Math.ceil(total / 2)) msg = "Pas mal du tout mon cœur, presque parfait ! 😉";
+        else msg = "Oulala, il faut réviser nos dates haha ! 🥺";
+
+        qEl.innerHTML = `Score : <span class="text-pink-600">${quizScore} / ${total}</span> 🎉<br><span class="text-sm font-normal text-gray-600 block mt-2">${msg}</span>`;
+        optEl.innerHTML = `<button onclick="startQuizSession()" class="bg-pink-100 hover:bg-pink-200 text-pink-700 font-semibold py-2.5 rounded-xl text-sm transition">Rejouer 🔄</button>`;
+
+        // Sauvegarde du record pour le mode classique
+        if (activeQuizMode === "classic") {
+          db.ref("quizStats").transaction((stats) => {
+            const current = stats || { bestScore: 0, lastScore: 0, gamesPlayed: 0 };
+            return {
+              bestScore: Math.max(current.bestScore || 0, quizScore),
+              lastScore: quizScore,
+              gamesPlayed: (current.gamesPlayed || 0) + 1
+            };
+          });
+        }
+        return;
+      }
+
+      const item = sessionQuestions[currentQuiz];
+      stepLabel.innerText = `Question ${currentQuiz + 1} / ${total}`;
+      progressBar.style.width = `${Math.round(((currentQuiz + 1) / total) * 100)}%`;
       qEl.innerText = item.q;
       optEl.innerHTML = item.options.map((opt, idx) => `
         <button onclick="checkQuizAnswer(${idx}, this)" class="quiz-btn bg-pink-50 hover:bg-pink-100 border border-pink-200 text-gray-700 font-medium py-3 px-4 rounded-xl text-sm transition">
@@ -931,15 +1060,15 @@
     }
 
     function checkQuizAnswer(selected, btnEl) {
-      const item = quizQuestions[currentQuiz];
+      const item = sessionQuestions[currentQuiz];
       const fbEl = document.getElementById("quiz-feedback");
       document.querySelectorAll(".quiz-btn").forEach(b => b.disabled = true);
 
-      if (selected === item.answer) {
+      if (selected === Number(item.answer)) {
         quizScore++;
         btnEl.classList.remove("bg-pink-50", "border-pink-200");
         btnEl.classList.add("bg-green-100", "border-green-400", "text-green-700", "font-bold");
-        fbEl.innerText = "Bravo ! Tu te souviens de tout 💖";
+        fbEl.innerText = "Bravo ! Bonne réponse 💖";
         fbEl.className = "text-sm font-semibold text-pink-600 mt-4 min-h-[24px]";
         playSound("correct");
         triggerHeartExplosion(btnEl);
@@ -959,13 +1088,25 @@
       loadQuizQuestion();
     }
 
-    function restartQuiz() {
-      currentQuiz = 0;
-      quizScore = 0;
-      loadQuizQuestion();
-    }
+    function addQuizQuestion() {
+      const mode = document.getElementById("new-q-mode").value;
+      const q = document.getElementById("new-q-text").value.trim();
+      const o0 = document.getElementById("new-q-opt0").value.trim();
+      const o1 = document.getElementById("new-q-opt1").value.trim();
+      const o2 = document.getElementById("new-q-opt2").value.trim();
+      const answer = Number(document.getElementById("new-q-answer").value);
 
-    loadQuizQuestion();
+      if (!q || !o0 || !o1 || !o2) return;
+
+      const path = mode === "spicy" ? "quizSpicy" : "quizQuestions";
+      db.ref(path).push({ q, options: [o0, o1, o2], answer }).then(() => {
+        document.getElementById("new-q-text").value = "";
+        document.getElementById("new-q-opt0").value = "";
+        document.getElementById("new-q-opt1").value = "";
+        document.getElementById("new-q-opt2").value = "";
+        document.getElementById("add-quiz-form").classList.add("hidden");
+      });
+    }
   </script>
 </body>
 </html>
