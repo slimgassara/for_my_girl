@@ -474,12 +474,13 @@
   </main>
 
   <script>
-    // 0. CONFIGURATION FIREBASE
-    const firebaseConfig = {
-      databaseURL: "https://for-my-girl-68413-default-rtdb.europe-west1.firebasedatabase.app"
-    };
-    firebase.initializeApp(firebaseConfig);
-    const db = firebase.database();
+ // 0. CONFIGURATION FIREBASE
+  const firebaseConfig = {
+    databaseURL: "https://for-my-girl-68413-default-rtdb.europe-west1.firebasedatabase.app"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+  const db = firebase.database();
 
     // EFFETS SONORES (WEB AUDIO API)
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -562,13 +563,7 @@
     }
     setInterval(spawnFallingItem, 600);
 
-    // 1. MOT DE PASSE (DÉVERROUILLAGE IMMÉDIAT SUR  FIREBASE)
-
-     firebase.initializeApp(firebaseConfig);
-  const auth = firebase.auth();
-  const db = firebase.database();   
-// 1. Garder la session ouverte automatiquement (pas besoin de retaper le mot de passe)
-auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch((e) => console.error(e));
+  
 
 
 
