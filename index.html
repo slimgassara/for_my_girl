@@ -80,12 +80,97 @@
     .shake-anim {
       animation: shake 0.4s ease-in-out;
     }
+
+    /* SPÉCIAL 2027 : BADGE SHIMMER, POINT EN LIGNE & MODAL */
+    @keyframes goldShimmer {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    .badge-2027 {
+      background: linear-gradient(90deg, #fff1f2, #fef3c7, #fce7f3, #fef3c7, #fff1f2);
+      background-size: 250% 250%;
+      animation: goldShimmer 4s ease infinite;
+    }
+    @keyframes pulseOnline {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
+      50% { box-shadow: 0 0 0 5px rgba(16, 185, 129, 0); }
+    }
+    .dot-online {
+      background-color: #10b981;
+      animation: pulseOnline 1.8s infinite;
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.92) translateY(14px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .ny-modal-card {
+      animation: modalPop 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .ny-card-glow {
+      box-shadow: 0 20px 50px -12px rgba(244, 114, 182, 0.35), 0 0 0 1px rgba(251, 191, 36, 0.45);
+    }
   </style>
 </head>
 <body class="text-gray-800 antialiased selection:bg-pink-200 selection:text-pink-900">
 
   <!-- CONTENEUR DES CŒURS & ÉTOILES -->
   <div id="falling-container"></div>
+
+  <!-- MODAL SURPRISE NOUVEL AN 2027 -->
+  <div id="ny2027-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-rose-950/70 backdrop-blur-md">
+    <canvas id="ny-fireworks-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+    <div class="relative z-10 w-full max-w-md max-h-[90vh] overflow-y-auto bg-white/95 backdrop-blur-xl rounded-3xl p-6 sm:p-8 text-center border-2 border-amber-200/90 ny-modal-card ny-card-glow">
+      <button
+        onclick="closeNY2027Modal()"
+        aria-label="Fermer"
+        class="absolute top-4 right-4 w-8 h-8 rounded-full bg-pink-50 hover:bg-pink-100 text-pink-500 hover:text-rose-600 flex items-center justify-center text-sm font-bold transition"
+      >
+        ✕
+      </button>
+
+      <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full badge-2027 border border-amber-200 text-amber-700 text-[11px] font-semibold tracking-wider uppercase mb-3 shadow-sm">
+        🎆 1er Janvier 2027 ✨
+      </div>
+
+      <h2 class="font-hand text-4xl sm:text-5xl bg-gradient-to-r from-pink-600 via-rose-500 to-amber-500 bg-clip-text text-transparent leading-tight mb-2">
+        Bonne Année 2027, Nina !
+      </h2>
+
+      <p id="ny2027-days-badge" class="inline-block px-3 py-1 rounded-full bg-pink-50 border border-pink-100 text-pink-600 text-xs font-medium mb-4">
+        Ensemble depuis le 21 novembre 2025 💕
+      </p>
+
+      <div class="bg-gradient-to-br from-rose-50/90 to-amber-50/80 border border-amber-100 rounded-2xl p-4 sm:p-5 text-left text-sm text-gray-700 leading-relaxed space-y-2.5 mb-5">
+        <p>Une nouvelle année commence, et mon plus beau cadeau reste de la vivre avec toi.</p>
+        <p>Merci pour chaque rire, chaque message et chaque souvenir partagé en 2026. En 2027, j’ai hâte d’écrire encore plus de chapitres à tes côtés, et d’être encore plus près de toi.</p>
+        <p class="font-semibold text-pink-600 text-center pt-1">Je t’aime fort, mon cœur. ❤️</p>
+      </div>
+
+      <div class="mb-5">
+        <p class="text-[11px] uppercase tracking-wider text-gray-400 font-semibold mb-2">Ce qui est nouveau ici ✨</p>
+        <div class="flex flex-wrap items-center justify-center gap-1.5 text-[11px] font-medium">
+          <span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-100">⏱️ Dernières visites</span>
+          <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200">🎆 Surprise 2027</span>
+          <span class="px-2.5 py-1 rounded-full bg-pink-50 text-pink-700 border border-pink-100">🌟 Nos vœux 2027</span>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <button
+          onclick="exploreNY2027(this)"
+          class="w-full bg-gradient-to-r from-pink-500 via-rose-500 to-amber-500 hover:from-pink-600 hover:via-rose-600 hover:to-amber-600 text-white font-semibold py-3 px-6 rounded-2xl shadow-lg transition transform hover:scale-[1.02] active:scale-95 text-sm"
+        >
+          Découvrir nos vœux 2027 ✨
+        </button>
+        <button
+          onclick="launchFireworksBurst(6)"
+          class="w-full bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 font-medium py-2 px-4 rounded-xl transition text-xs"
+        >
+          Encore un feu d'artifice 🎆
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- ÉCRAN DE VERROUILLAGE -->
   <div id="lock-screen" class="relative z-10 min-h-screen flex items-center justify-center p-4">
@@ -124,25 +209,98 @@
   <main id="main-content" class="relative z-10 hidden max-w-3xl mx-auto px-4 py-10 space-y-10 fade-in">
 
     <!-- EN-TÊTE -->
-    <header class="text-center space-y-2">
-      <span class="inline-block px-4 py-1 bg-white/80 text-pink-600 rounded-full text-xs font-semibold tracking-wider uppercase shadow-sm border border-pink-100">
-        Notre petit coin à nous
-      </span>
+    <header class="text-center space-y-2.5">
+      <div class="flex items-center justify-center gap-2 flex-wrap">
+        <span class="inline-block px-4 py-1 bg-white/80 text-pink-600 rounded-full text-xs font-semibold tracking-wider uppercase shadow-sm border border-pink-100">
+          Notre petit coin à nous
+        </span>
+        <button
+          onclick="openNY2027Modal()"
+          class="inline-block px-3.5 py-1 badge-2027 text-amber-700 rounded-full text-xs font-semibold tracking-wider uppercase shadow-sm border border-amber-200 hover:scale-105 transition"
+        >
+          ✨ Bonne Année 2027 ✨
+        </button>
+      </div>
+
       <div class="flex items-center justify-center gap-2 flex-wrap">
         <span id="welcome-badge" class="inline-block px-4 py-1 bg-white/90 text-pink-600 rounded-full text-xs font-semibold tracking-wider shadow-sm border border-pink-100">
           Bienvenue ❤️
         </span>
+        <button
+          onclick="openNY2027Modal()"
+          class="px-3 py-1 bg-amber-50 hover:bg-amber-100 text-amber-700 rounded-full text-[11px] font-semibold border border-amber-200 transition shadow-sm"
+        >
+          🎆 Surprise 2027
+        </button>
         <button onclick="logout()" class="px-3 py-1 bg-pink-50 hover:bg-pink-100 text-gray-500 hover:text-rose-600 rounded-full text-[11px] font-medium border border-pink-200 transition">
           Déconnexion 🚪
         </button>
       </div>
-      <h1 class="font-hand text-5xl sm:text-6xl text-pink-600 drop-shadow-sm">
+
+      <!-- DERNIÈRES VISITES (SLIM & LINA) -->
+      <div id="last-visits-bar" class="pt-1 flex flex-col sm:flex-row items-center justify-center gap-2 max-w-xl mx-auto">
+        <div id="visit-card-slim" class="w-full sm:w-auto flex items-center justify-center gap-2 px-3.5 py-1.5 bg-white/85 backdrop-blur-sm rounded-2xl border border-blue-100 shadow-sm text-[11px]" title="">
+          <span id="visit-dot-slim" class="w-2 h-2 rounded-full bg-gray-300 shrink-0"></span>
+          <span class="font-semibold text-blue-700">Slim 💙</span>
+          <span class="text-gray-300">•</span>
+          <span id="visit-text-slim" class="text-gray-600 font-medium">Chargement...</span>
+        </div>
+        <div id="visit-card-lina" class="w-full sm:w-auto flex items-center justify-center gap-2 px-3.5 py-1.5 bg-white/85 backdrop-blur-sm rounded-2xl border border-pink-100 shadow-sm text-[11px]" title="">
+          <span id="visit-dot-lina" class="w-2 h-2 rounded-full bg-gray-300 shrink-0"></span>
+          <span class="font-semibold text-pink-700">Lina 💗</span>
+          <span class="text-gray-300">•</span>
+          <span id="visit-text-lina" class="text-gray-600 font-medium">Chargement...</span>
+        </div>
+      </div>
+      <p id="my-prev-visit-note" class="hidden text-[11px] text-pink-700/75 italic"></p>
+
+      <h1 class="font-hand text-5xl sm:text-6xl text-pink-600 drop-shadow-sm pt-1">
         Pour toi, Nina ❤️
       </h1>
       <p class="text-gray-600 max-w-md mx-auto text-sm sm:text-base">
         Même loin des yeux, tu es toujours tout près de mon cœur.
       </p>
     </header>
+
+    <!-- SPÉCIAL 2027 : NOS VŒUX & PROMESSES -->
+    <section id="section-2027" class="bg-gradient-to-br from-white/95 via-rose-50/90 to-amber-50/90 backdrop-blur-md p-6 sm:p-8 rounded-3xl shadow-xl border border-amber-200 relative overflow-hidden">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-2 mb-3">
+        <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full badge-2027 border border-amber-200 text-amber-700 text-[11px] font-semibold uppercase tracking-wider">
+          🌟 Nouveau • Spécial 2027
+        </span>
+        <button
+          onclick="openNY2027Modal()"
+          class="text-xs font-semibold text-amber-700 hover:text-amber-800 bg-white/80 hover:bg-white px-3.5 py-1.5 rounded-full border border-amber-200 shadow-sm transition"
+        >
+          🎆 Relancer le feu d'artifice
+        </button>
+      </div>
+
+      <h2 class="font-hand text-3xl sm:text-4xl text-center bg-gradient-to-r from-pink-600 via-rose-500 to-amber-500 bg-clip-text text-transparent mb-1">
+        Nos vœux pour 2027 🥂
+      </h2>
+      <p id="ny2027-inline-days" class="text-xs text-gray-500 text-center mb-5">
+        Nouvelle année, encore plus d'amour à écrire ensemble ✨
+      </p>
+
+      <div class="flex flex-col sm:flex-row gap-2 mb-5">
+        <input
+          type="text"
+          id="wish2027-input"
+          placeholder="Écris un vœu ou une promesse pour 2027..."
+          class="flex-1 px-4 py-2.5 rounded-xl border border-amber-200 bg-white/90 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"
+          onkeydown="if(event.key==='Enter') addWish2027()"
+        />
+        <button
+          onclick="addWish2027()"
+          class="bg-gradient-to-r from-pink-500 via-rose-500 to-amber-500 hover:from-pink-600 hover:via-rose-600 hover:to-amber-600 text-white text-sm font-semibold px-6 py-2.5 rounded-xl transition shadow-sm"
+        >
+          Ajouter ✨
+        </button>
+      </div>
+
+      <div id="wishes2027-container" class="space-y-2.5"></div>
+    </section>
 
     <!-- COMPTE À REBOURS -->
     <section class="bg-white/90 backdrop-blur-md p-6 sm:p-8 rounded-3xl shadow-xl border border-pink-100 text-center">
@@ -516,6 +674,20 @@
           osc.start(now + i * 0.08);
           osc.stop(now + i * 0.08 + 0.32);
         });
+      } else if (type === "newyear") {
+        const notes = [523.25, 659.25, 783.99, 987.77, 1046.50, 1318.51];
+        notes.forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now + i * 0.09);
+          gain.gain.setValueAtTime(0.16, now + i * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.55);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + i * 0.09);
+          osc.stop(now + i * 0.09 + 0.58);
+        });
       } else {
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
@@ -561,7 +733,10 @@
       const container = document.getElementById("falling-container");
       if (!container) return;
       const item = document.createElement("span");
-      const symbols = ["❤️", "💕", "💗", "✨", "⭐", "💖"];
+      const isNewYearSeason = (new Date().getFullYear() === 2027 && new Date().getMonth() === 0);
+      const symbols = isNewYearSeason
+        ? ["❤️", "💕", "✨", "🌟", "🎆", "🥂", "💖", "🎉"]
+        : ["❤️", "💕", "💗", "✨", "⭐", "💖"];
       item.innerText = symbols[Math.floor(Math.random() * symbols.length)];
       item.className = "falling-item";
       item.style.left = Math.random() * 100 + "vw";
@@ -618,6 +793,9 @@
       try { listenTimeline(); } catch (e) { console.error(e); }
       try { listenNotes(); } catch (e) { console.error(e); }
       try { listenQuizData(); } catch (e) { console.error(e); }
+      try { initLastVisits(); } catch (e) { console.error(e); }
+      try { listenWishes2027(); } catch (e) { console.error(e); }
+      try { updateNY2027DaysLabels(); maybeShowNY2027Surprise(); } catch (e) { console.error(e); }
     }
 
     auth.onAuthStateChanged((user) => {
@@ -652,7 +830,9 @@
     }
 
     function logout() {
-      auth.signOut().catch((err) => console.error(err));
+      stopFireworks();
+      document.getElementById("ny2027-modal").classList.add("hidden");
+      cleanupLastVisitsAndSignOut();
     }
 
     // 2. COMPTE À REBOURS
@@ -851,7 +1031,8 @@
           container.innerHTML = `<p class="text-xs text-gray-400 text-center italic">Aucun mot doux pour l'instant...</p>`;
           return;
         }
-        container.innerHTML = Object.entries(data).reverse().map(([key, item]) => {
+        container.innerHTML = Object.entries(data).reverse().map(([key, raw]) => {
+          const item = typeof raw === "string" ? { text: raw, by: null } : (raw || {});
           const borderColor = item.by === "slim"
             ? "border-blue-200 bg-blue-50/70"
             : item.by === "lina"
@@ -861,12 +1042,14 @@
             <div class="flex items-center justify-between gap-3 ${borderColor} border rounded-2xl px-4 py-3 text-sm text-gray-700">
               <div class="flex items-center gap-2 flex-wrap">
                 ${renderAuthorBadge(item.by)}
-                <span>${item.text}</span>
+                <span>${escapeHtml(item.text || "")}</span>
               </div>
               <button onclick="deleteNote('${key}')" class="text-xs text-gray-300 hover:text-rose-500">✕</button>
             </div>
           `;
         }).join("");
+      }, (err) => {
+        console.error("Erreur Firebase notes :", err);
       });
     }
 
@@ -1224,6 +1407,434 @@
         document.getElementById("new-q-opt2").value = "";
         document.getElementById("add-quiz-form").classList.add("hidden");
       });
+    }
+
+    // 13. UTILITAIRE SÉCURITÉ HTML
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // 14. DERNIÈRES VISITES EN TEMPS RÉEL (SLIM & LINA)
+    let lastVisitsCache = {};
+    let lastVisitsRefreshTimer = null;
+    let activeVisitAuthor = null;
+    let currentVisitRef = null;
+    let connectedRef = null;
+    let connectedCallback = null;
+    let visitsListRef = null;
+    let visitsListCallback = null;
+    let myPreviousVisitTs = null;
+    let visibilityHandlerAdded = false;
+
+    function formatTimeHHMM(date) {
+      return date.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function formatVisitDate(ts) {
+      if (!ts) return "Pas encore venu(e)";
+      const d = new Date(ts);
+      const now = new Date();
+      const diffMs = now.getTime() - d.getTime();
+      const diffSec = Math.floor(diffMs / 1000);
+      const diffMin = Math.floor(diffSec / 60);
+
+      if (diffSec < 60 && diffSec >= -30) return "À l'instant";
+      if (diffMin < 60 && diffMin > 0) return `Il y a ${diffMin} min`;
+
+      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      const startOfYesterday = startOfToday - 86400000;
+      const t = d.getTime();
+
+      if (t >= startOfToday) return `Aujourd'hui à ${formatTimeHHMM(d)}`;
+      if (t >= startOfYesterday) return `Hier à ${formatTimeHHMM(d)}`;
+
+      const dateStr = d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric" });
+      return `Le ${dateStr} à ${formatTimeHHMM(d)}`;
+    }
+
+    function renderLastVisits() {
+      ["slim", "lina"].forEach((who) => {
+        const dotEl = document.getElementById(`visit-dot-${who}`);
+        const textEl = document.getElementById(`visit-text-${who}`);
+        const cardEl = document.getElementById(`visit-card-${who}`);
+        if (!dotEl || !textEl || !cardEl) return;
+
+        const entry = lastVisitsCache[who];
+        if (!entry || !entry.lastSeen) {
+          dotEl.className = "w-2 h-2 rounded-full bg-gray-300 shrink-0";
+          textEl.innerText = "Pas encore venu(e)";
+          textEl.className = "text-gray-400 font-medium";
+          cardEl.title = "";
+          return;
+        }
+
+        const isOnline = entry.online === true;
+        const exactDate = new Date(entry.lastSeen).toLocaleString("fr-FR", {
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+
+        if (isOnline) {
+          dotEl.className = "w-2 h-2 rounded-full dot-online shrink-0";
+          textEl.innerText = "En ligne";
+          textEl.className = "text-emerald-600 font-semibold";
+          cardEl.title = `Connecté(e) (${exactDate})`;
+        } else {
+          dotEl.className = "w-2 h-2 rounded-full bg-gray-300 shrink-0";
+          textEl.innerText = formatVisitDate(entry.lastSeen);
+          textEl.className = "text-gray-600 font-medium";
+          cardEl.title = `Dernière visite : ${exactDate}`;
+        }
+      });
+
+      const prevNote = document.getElementById("my-prev-visit-note");
+      if (prevNote && myPreviousVisitTs) {
+        prevNote.innerText = `Ta visite précédente : ${formatVisitDate(myPreviousVisitTs)}`;
+        prevNote.classList.remove("hidden");
+      } else if (prevNote) {
+        prevNote.classList.add("hidden");
+      }
+    }
+
+    function handleVisitVisibility() {
+      if (document.visibilityState === "visible" && auth.currentUser && currentVisitRef) {
+        currentVisitRef.update({
+          online: true,
+          lastSeen: firebase.database.ServerValue.TIMESTAMP
+        }).catch((e) => console.error("Erreur mise à jour visite :", e));
+      }
+    }
+
+    function initLastVisits() {
+      const author = getCurrentAuthor();
+
+      // Écouter les dernières visites de Slim et Lina
+      if (!visitsListRef) {
+        visitsListRef = db.ref("lastVisits");
+        visitsListCallback = (snapshot) => {
+          lastVisitsCache = snapshot.val() || {};
+          renderLastVisits();
+        };
+        visitsListRef.on("value", visitsListCallback, (err) => {
+          console.error("Erreur Firebase lastVisits :", err);
+          ["slim", "lina"].forEach((who) => {
+            const textEl = document.getElementById(`visit-text-${who}`);
+            if (textEl) textEl.innerText = "Indisponible";
+          });
+        });
+      }
+
+      if (!lastVisitsRefreshTimer) {
+        lastVisitsRefreshTimer = setInterval(renderLastVisits, 30000);
+      }
+
+      // Enregistrer la présence pour Slim ou Lina une seule fois par session
+      if ((author === "slim" || author === "lina") && activeVisitAuthor !== author) {
+        activeVisitAuthor = author;
+        currentVisitRef = db.ref("lastVisits/" + author);
+
+        currentVisitRef.once("value").then((snap) => {
+          const prevData = snap.val();
+          myPreviousVisitTs = (prevData && prevData.lastSeen) ? prevData.lastSeen : null;
+          renderLastVisits();
+
+          if (!connectedRef) {
+            connectedRef = db.ref(".info/connected");
+            connectedCallback = (connSnap) => {
+              if (connSnap.val() === true && currentVisitRef) {
+                currentVisitRef.onDisconnect().update({
+                  online: false,
+                  lastSeen: firebase.database.ServerValue.TIMESTAMP
+                });
+                currentVisitRef.update({
+                  online: true,
+                  lastSeen: firebase.database.ServerValue.TIMESTAMP,
+                  previousVisit: myPreviousVisitTs
+                }).catch((e) => console.error("Erreur écriture lastVisits :", e));
+              }
+            };
+            connectedRef.on("value", connectedCallback);
+          }
+        }).catch((err) => {
+          console.error("Erreur lecture visite précédente :", err);
+        });
+
+        if (!visibilityHandlerAdded) {
+          document.addEventListener("visibilitychange", handleVisitVisibility);
+          visibilityHandlerAdded = true;
+        }
+      }
+    }
+
+    function cleanupLastVisitsAndSignOut() {
+      const refToClose = currentVisitRef;
+
+      if (connectedRef && connectedCallback) {
+        connectedRef.off("value", connectedCallback);
+        connectedRef = null;
+        connectedCallback = null;
+      }
+      if (visitsListRef && visitsListCallback) {
+        visitsListRef.off("value", visitsListCallback);
+        visitsListRef = null;
+        visitsListCallback = null;
+      }
+      if (lastVisitsRefreshTimer) {
+        clearInterval(lastVisitsRefreshTimer);
+        lastVisitsRefreshTimer = null;
+      }
+      if (visibilityHandlerAdded) {
+        document.removeEventListener("visibilitychange", handleVisitVisibility);
+        visibilityHandlerAdded = false;
+      }
+
+      activeVisitAuthor = null;
+      currentVisitRef = null;
+      myPreviousVisitTs = null;
+      lastVisitsCache = {};
+
+      if (refToClose) {
+        refToClose.onDisconnect().cancel().catch(() => {});
+        refToClose.update({
+          online: false,
+          lastSeen: firebase.database.ServerValue.TIMESTAMP
+        }).catch(() => {}).finally(() => {
+          auth.signOut().catch((err) => console.error(err));
+        });
+      } else {
+        auth.signOut().catch((err) => console.error(err));
+      }
+    }
+
+    // 15. SPÉCIAL 2027 : SURPRISE, FEUX D'ARTIFICE & VŒUX
+    let fwAnimId = null;
+    let fwIntervalId = null;
+    let fwParticles = [];
+    const fwColors = ["#f472b6", "#fb7185", "#fbbf24", "#fde68a", "#ffffff", "#f9a8d4", "#fdba74"];
+
+    function getDaysTogether() {
+      return Math.max(0, Math.floor((Date.now() - startDate) / (1000 * 60 * 60 * 24)));
+    }
+
+    function updateNY2027DaysLabels() {
+      const days = getDaysTogether();
+      const modalBadge = document.getElementById("ny2027-days-badge");
+      if (modalBadge) {
+        modalBadge.innerText = `Déjà ${days} jours ensemble depuis le 21 nov. 2025 💕`;
+      }
+      const inlineDays = document.getElementById("ny2027-inline-days");
+      if (inlineDays) {
+        inlineDays.innerText = `Déjà ${days} jours d'amour — écrivons nos promesses pour cette nouvelle année ✨`;
+      }
+    }
+
+    function maybeShowNY2027Surprise() {
+      const now = new Date();
+      if (now.getFullYear() !== 2027) return;
+      const author = getCurrentAuthor();
+      const storageKey = `ny2027_seen_${author}`;
+      if (!localStorage.getItem(storageKey)) {
+        localStorage.setItem(storageKey, "1");
+        setTimeout(() => openNY2027Modal(), 450);
+      }
+    }
+
+    function openNY2027Modal() {
+      updateNY2027DaysLabels();
+      const modal = document.getElementById("ny2027-modal");
+      if (!modal) return;
+      modal.classList.remove("hidden");
+      try { playSound("newyear"); } catch (e) {}
+      startFireworks();
+    }
+
+    function closeNY2027Modal() {
+      const modal = document.getElementById("ny2027-modal");
+      if (modal) modal.classList.add("hidden");
+      stopFireworks();
+    }
+
+    function exploreNY2027(btnEl) {
+      try {
+        playSound("newyear");
+        if (btnEl) triggerHeartExplosion(btnEl);
+      } catch (e) {}
+      setTimeout(() => {
+        closeNY2027Modal();
+        const section = document.getElementById("section-2027");
+        if (section) section.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 280);
+    }
+
+    function spawnFirework(x, y) {
+      const count = 34 + Math.floor(Math.random() * 18);
+      const color = fwColors[Math.floor(Math.random() * fwColors.length)];
+      const secondary = fwColors[Math.floor(Math.random() * fwColors.length)];
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+        const speed = 1.6 + Math.random() * 3.8;
+        fwParticles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          decay: 0.012 + Math.random() * 0.015,
+          size: 1.8 + Math.random() * 2.2,
+          color: Math.random() > 0.35 ? color : secondary
+        });
+      }
+    }
+
+    function launchFireworksBurst(count = 4) {
+      const canvas = document.getElementById("ny-fireworks-canvas");
+      if (!canvas) return;
+      for (let i = 0; i < count; i++) {
+        setTimeout(() => {
+          const x = canvas.width * (0.12 + Math.random() * 0.76);
+          const y = canvas.height * (0.12 + Math.random() * 0.55);
+          spawnFirework(x, y);
+        }, i * 180);
+      }
+      try { playSound("newyear"); } catch (e) {}
+    }
+
+    function startFireworks() {
+      const canvas = document.getElementById("ny-fireworks-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+
+      const resize = () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      };
+      resize();
+      window.addEventListener("resize", resize);
+      canvas._resizeHandler = resize;
+
+      stopFireworks(true);
+      fwParticles = [];
+      launchFireworksBurst(4);
+
+      fwIntervalId = setInterval(() => {
+        const x = canvas.width * (0.12 + Math.random() * 0.76);
+        const y = canvas.height * (0.12 + Math.random() * 0.55);
+        spawnFirework(x, y);
+      }, 950);
+
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = fwParticles.length - 1; i >= 0; i--) {
+          const p = fwParticles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.045;
+          p.vx *= 0.985;
+          p.alpha -= p.decay;
+          if (p.alpha <= 0) {
+            fwParticles.splice(i, 1);
+            continue;
+          }
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        fwAnimId = requestAnimationFrame(animate);
+      }
+      animate();
+    }
+
+    function stopFireworks(keepResize = false) {
+      if (fwAnimId) {
+        cancelAnimationFrame(fwAnimId);
+        fwAnimId = null;
+      }
+      if (fwIntervalId) {
+        clearInterval(fwIntervalId);
+        fwIntervalId = null;
+      }
+      const canvas = document.getElementById("ny-fireworks-canvas");
+      if (canvas) {
+        const ctx = canvas.getContext("2d");
+        if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (!keepResize && canvas._resizeHandler) {
+          window.removeEventListener("resize", canvas._resizeHandler);
+          canvas._resizeHandler = null;
+        }
+      }
+      fwParticles = [];
+    }
+
+    // 16. VŒUX & PROMESSES 2027 (FIREBASE)
+    function listenWishes2027() {
+      db.ref("wishes2027").on("value", (snapshot) => {
+        const container = document.getElementById("wishes2027-container");
+        if (!container) return;
+        const data = snapshot.val();
+        if (!data) {
+          container.innerHTML = `<p class="text-xs text-gray-400 text-center italic">Aucun vœu pour 2027 encore... Écris le tout premier ! ✨</p>`;
+          return;
+        }
+        container.innerHTML = Object.entries(data).reverse().map(([key, item]) => {
+          const checked = item.done ? "checked" : "";
+          const textStyle = item.done ? "line-through text-gray-400" : "text-gray-700";
+          const bgStyle = item.done
+            ? "bg-white/60 border-gray-200"
+            : item.by === "slim"
+              ? "bg-blue-50/70 border-blue-100"
+              : "bg-white/90 border-amber-100";
+          return `
+            <div class="flex items-center justify-between gap-3 ${bgStyle} border rounded-2xl px-4 py-3 text-sm transition shadow-sm">
+              <label class="flex items-center gap-3 flex-1 cursor-pointer">
+                <input type="checkbox" ${checked} onchange="toggleWish2027('${key}', this.checked)" class="w-4 h-4 accent-amber-500 rounded cursor-pointer shrink-0" />
+                <span class="${textStyle} flex items-center gap-2 flex-wrap">
+                  ${renderAuthorBadge(item.by)}
+                  <span>${escapeHtml(item.text || "")}</span>
+                </span>
+              </label>
+              <button onclick="deleteWish2027('${key}')" class="text-xs text-gray-300 hover:text-rose-500 shrink-0">✕</button>
+            </div>
+          `;
+        }).join("");
+      }, (err) => {
+        console.error("Erreur Firebase wishes2027 :", err);
+      });
+    }
+
+    function addWish2027() {
+      const input = document.getElementById("wish2027-input");
+      const text = input.value.trim();
+      if (!text) return;
+      db.ref("wishes2027").push({
+        text,
+        done: false,
+        by: getCurrentAuthor(),
+        createdAt: Date.now()
+      });
+      input.value = "";
+      try {
+        playSound("newyear");
+        triggerHeartExplosion(input);
+      } catch (e) {}
+    }
+
+    function toggleWish2027(key, done) {
+      db.ref("wishes2027/" + key + "/done").set(done);
+    }
+
+    function deleteWish2027(key) {
+      db.ref("wishes2027/" + key).remove();
     }
   </script>
 </body>
